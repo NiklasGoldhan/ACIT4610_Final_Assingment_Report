@@ -95,7 +95,7 @@ $E_{\max}$   & 30,000 & Maximum number of function evaluations \\
 Each function was run 10 times at $D=10$ and $D=30$ with a budget of 30,000 evaluations per run.
 The settings in Table~\ref{tab:bees-params} were used along with per-run seeds derived from a single master seed, 42.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \caption{Final objective values over 10 runs (30,000 evaluations each).}
 \label{tab:bafuncsummary}
@@ -151,7 +151,7 @@ Run-to-run variability is negligible for Sphere and Ackley at $D=10$, as they ar
 One exception is Rosenbrock at $D=10$, where variability is high. This was because two runs achieved substantially better results, close to the optimum, while the eight remaining performed substantially worse.
 The rest of the results have moderate variability.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \caption{Mean final objective values at different dimensions.}
 \label{tab:ba-dims}
@@ -167,3 +167,27 @@ $D$ & Sphere & Rosenbrock & Rastrigin & Ackley \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{BA for Discrete and Continuous Optimization}
+
+Our results show that BA can handle both discrete and continuous optimization domains
+without changing the fundamental search strategy. The main distinction is how promising
+regions are defined and exploited. In continuous optimization, a neighborhood can be
+defined by proximity between points in space, and the extent of local search
+can be controlled easily. For the discrete problem, the definition of a neighborhood
+needs to be defined by the permissible modifications to the solution.
+
+Both domains face similar challenges regarding local and global search, but for
+different reasons. In the TSP, increasing the number of cities leads to a large
+increase in the amount of possible permutations, while in continuous optimization,
+the increase in dimensionality makes it increasingly difficult to find improvement
+when randomly sampling in the neighborhood. The complex landscapes of the chosen
+continuous objectives introduces specific challenges, whereas the TSP results 
+show how the choice of neighborhood operator affects the ability for improvement.
+
+Despite these differences, the main concept of allocating more resources to promising
+solutions combined with the global search through random scouting, remains applicable
+to both domains. The results suggest that the main challenge when adapting BA to a
+given problem is defining an effective neighborhood search that can exploit the
+underlying structure of the problem.
+
