@@ -9,7 +9,6 @@
 
 \subsection{Part A: Travelling Salesman Problem (TSP)}
 
-\subsubsection{Problem and Data}
 The Travelling Salesman Problem (TSP) models a delivery vehicle that starts at a depot, visits \(n\) distinct cities exactly once and returns to the starting depot.
 Because the distance between any two cities is the same in both directions, this is a symmetric TSP.
 The goal is to find the shortest complete round trip.
@@ -30,7 +29,7 @@ The experiments test six standard 2D symmetric benchmark instances from the TSPL
 Table~\ref{tab:benchmark_instances} lists the exact filenames, city counts, distance types and known optimal route lengths.
 These optimal lengths are only used at the end to check solution quality and compute percentage gaps, never to initialize or guide the search.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \caption{TSPLIB 2D Symmetric Benchmark Instances}
 \label{tab:benchmark_instances}
 \begin{threeparttable}
@@ -167,7 +166,7 @@ Instance & Cities & Operator & \shortstack[c]{Optimum\\(\(L^*\))} & Best & Mean 
 \end{tabular}
 \begin{tablenotes}[flushleft]
 \small
-\item \textit{Note.} All metrics are averaged over 10 seeded runs with 30,000 objective evaluations per run. Best results for each problem instance appear in bold. \(L^*\) shows the known global optimum from TSPLIB.
+\item \textit{Note.} All metrics are averaged over 10 seeded runs with 30,000 objective evaluations per run. Best results for each problem instance appear in bold. \(L^*\) shows the known global optimum from TSPLIB. Benchmark was performed on an Intel Core Ultra 7 255H CPU.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -179,14 +178,14 @@ On the other hand, the swap operator slows down much earlier, flattening near 12
 A similar pattern appears on the larger 150-city \texttt{ch150} instance (Figure~\ref{fig:convergence_ch150}), where both operators start near 53,277.
 In that example, the segment reversal drops to about 21,699 by 10,000 evaluations and finishes at 12,644.0, where swap stalls earlier and ends at 18,565.4.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{results/convergence_berlin52.png}
 \caption{Mean Best-So-Far Route Length Convergence Across 10 Runs on \texttt{berlin52}}
 \label{fig:convergence_berlin52}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{results/convergence_ch150.png}
 \caption{Mean Best-So-Far Route Length Convergence Across 10 Runs on \texttt{ch150}}
