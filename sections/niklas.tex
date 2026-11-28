@@ -66,6 +66,14 @@ It also checks that \texttt{DIMENSION} matches the exact number of coordinate ro
 After each run, the returned best route is checked to confirm that City~1 is at the start and every city appears exactly once.
 
 \subsubsection{Implementation and Experimental Setup}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{assets/bees_tsp_flowchart.pdf}
+\caption{Flowchart of the Basic Bees Algorithm Implementation for TSP}
+\label{fig:bees-tsp-flowchart}
+\end{figure}
+
 To explore nearby routes around a selected site, two neighborhood operators are implemented and compared.
 Both operators leave City~1 fixed at the first position and pick two random positions from the remaining cities \(\{2, \dots, n\}\).
 Each recruited forager bee creates one neighbor by applying a single random move, because both moves only rearrange existing cities, every new route remains a valid permutation automatically without needing any repair step or bounds handling.
@@ -86,11 +94,42 @@ At the end of the cycle, the 20 new bees (2 elite patch winners, 4 non-elite pat
 Each full cycle performs \((2 \times 20) + (4 \times 8) + 14 = 86\) objective evaluations.
 Every run has a strict budget of 30,000 objective evaluations, which counts the initial scouts, all recruited neighbors (even when they are worse and not kept) and all fresh random scouts.
 The loop stops immediately once 30,000 evaluations are reached, allowing an incomplete final cycle and records the full best-so-far history along with the final best route.
+Algorithm~\ref{alg:beestsp} shows the complete TSP search procedure.
 All implementation details and parameter settings are also documented in the project \texttt{README.md}.
 
 To compare the two neighborhood operators fairly, both are tested using the exact same BA settings and the same 10 independent random seeds (\(1, 2, 4, 8, 16, 32, 64, 128, 256, 512\)).
 Across the six TSPLIB instances and two operators, this gives 120 runs in total.
 For each case, the experiments record the best route length, mean route length, standard deviation (\(SD\)), mean percentage gap and mean runtime in seconds.
+
+\begin{algorithm}[H]
+\caption{Basic Bees Algorithm for TSP}
+\label{alg:beestsp}
+\begin{algorithmic}[1]
+\State Precompute $N \times N$ rounded \texttt{EUC\_2D} distance matrix
+\State Initialize and evaluate $n$ random routes with City~1 fixed at position~1
+\While{fewer than $E_{\max}$ evaluations}
+    \State Rank routes by total length $L(\pi)$ (ascending)
+    \For{each of the $m$ best sites}
+        \State Recruit $n_e$ foragers if among top $e$ elite sites, else $n_s$
+        \State Set patch winner $\pi_{\text{patch}} \leftarrow$ site route
+        \For{each recruited forager}
+            \If{evaluation budget $E_{\max}$ is reached}
+                \State \textbf{break}
+            \EndIf
+            \State Generate neighbor $\pi'$ from site route via swap or segment reversal
+            \State Evaluate $L(\pi')$ and update global best $(\pi^*, L^*)$ if improved
+            \If{$L(\pi') < L(\pi_{\text{patch}})$}
+                \State $\pi_{\text{patch}} \leftarrow \pi'$
+            \EndIf
+        \EndFor
+        \State Add $\pi_{\text{patch}}$ to new population
+    \EndFor
+    \State Generate and evaluate $n - m$ new random scout routes (fixing City~1) for new population
+    \State Replace current population with the new population
+\EndWhile
+\State \Return best route found $(\pi^*, L^*)$
+\end{algorithmic}
+\end{algorithm}
 
 \subsubsection{Results}
 Table~\ref{tab:summary_statistics} summarizes the performance of both operators across all six benchmark instances over the 10 runs.
