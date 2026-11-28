@@ -1,22 +1,23 @@
 % !TEX root = ../main.tex
 \newpage
-\section{Portfolio Optimization with Evolutionary Strategies}\label{problem-2---portfolio-optimization-via-evolution-strategies-es}
+\section{Portfolio Optimization with Evolution Strategies}
 
-\begin{center}
-    \includegraphics[width=4.71354in,height=5.09414in]{assets/image2.png}
-    https://blog.otoro.net/2017/10/29/visual-evolution-strategies/
-\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{assets/image2.png}
+    \caption{Illustration of ES \cite{Ha2017}}
+    \label{fig:es-illustration}
+\end{figure}
 
 \newpage
 
-\subsection{Problem formulation}\label{problem-formulation}
+\subsection{Problem formulation}
 
 For problem 2 we are implementing three different Evolution Strategies (ES), that will allocate an investment budget across \emph{n} assets. The goal is to find an allocation that minimises portfolio risk while meeting the minimum expected return, and simultaneously satisfying a set of constraints. Solutions are compared based on variance, and lower variance represents a better solution. Evolution strategies used are (1+1)-ES, $(\mu+\lambda)$-ES and $(\mu,\lambda)$-ES.
 
-\subsection{Datasets and return
-targets}\label{datasets-and-return-targets}
+\subsection{Datasets and return targets}\label{datasets-and-return-targets}
 
-We used the five standard portfolio optimization datasets from OR-Library: port1, port2, port3, port4, and port5. The datasets contain 31, 85, 89, 98, and 225 assets. For every asset, the dataset contains the mean and the standard deviation of its return, together with the pairwise correlation values between the assets.
+We used the five standard portfolio optimization datasets from OR-Library \cite{BeasleyORLib}: port1, port2, port3, port4, and port5. The datasets contain 31, 85, 89, 98, and 225 assets. For every asset, the dataset contains the mean and the standard deviation of its return, together with the pairwise correlation values between the assets.
 
 The correlation values and standard deviations are used to form the covariance matrix $\Sigma$, calculated as
 
@@ -38,13 +39,11 @@ R_{\min}(\alpha) = (1-\alpha)R_{eq} + \alpha r_{\max},
 
 Higher $\alpha$-value produces a stricter return requirement, by moving the target closer to the return of the asset with the highest expected return. Three $\alpha$-value and five datasets makes for a total of 15 test cases.
 
-\subsection{Validation}\label{validation}
+\subsection{Validation}
 
 A feasible portfolio must satisfy three constraints:
 
-\begin{flushleft}
-\vspace*{\baselineskip}
-\(
+\[
 \begin{alignedat}{2}
 \text{Minimize} \quad & V(\mathbf{w}) = \mathbf{w}^T \Sigma \mathbf{w} \\[0.5em]
 \text{Subject to} \quad
@@ -52,16 +51,15 @@ A feasible portfolio must satisfy three constraints:
 & w_i \geq 0, \quad i = 1, \ldots, n \\
 & R(\mathbf{w}) \geq R_{\min}
 \end{alignedat}
-\)
-\end{flushleft}
+\]
 
 First, the portfolio weights must sum to one, ensuring the entire budget is allocated. Secondly, all portfolio weights must be non-negative, implying that negative positions are not allowed. And thirdly, the portfolio is required to achieve at least the minimum expected return $R(\mathbf{w}) = \mathbf{r}^{T}\mathbf{w}$, where $\mathbf{r}$ is the vector of asset mean returns and $\mathbf{w}$ is the portfolio weight vector. A feasible solution must satisfy $R(\mathbf{w}) \geq R_{\min}$. A numerical tolerance of \(10^{-8}\) is applied to all constraints to account for floating-point errors.
 
 Candidate solutions created by initialization, mutation or recombination may violate the problem's constraints. The shared repair method therefore ensures feasibility in the base algorithm before the portfolio variance is evaluated.
 A parser validation check was done on port1.txt to test data loading against equal allocation return, equal allocation variance and target return. All passed.
 
-\subsection{Evolution Strategies}\label{evolution-strategies}
-\subsubsection{Base and repair}\label{base-and-repair}
+\subsection{Evolution Strategies}
+\subsubsection{Base and repair}
 
 The base class owns all shared methods between the three algorithm variants. This way all variants use the same data handling, repair procedure, objective calculation, and evaluation.
 
@@ -86,38 +84,43 @@ the projected vector is accepted directly. Otherwise, the solution is moved towa
 \end{aligned}
 \]
 
-\emph{j} is the asset with the highest mean return ($r_{max}$), and $e_j$ is a vector that allocates the entire budget to asset \emph{j}. This adjustment moves the portfolio only as far as necessary to satisfy the required return while preserving non-negativity and budget constraints. A final feasibility check verifies that all constraints are satisfied before the portfolio variance is evaluated.
+\emph{j} is the asset with the highest mean return ($r_{\max}$), and $\mathbf{e}_j$ is a vector that allocates the entire budget to asset \emph{j}. This adjustment moves the portfolio only as far as necessary to satisfy the required return while preserving non-negativity and budget constraints. A final feasibility check verifies that all constraints are satisfied before the portfolio variance is evaluated.
 
-\begin{center}
-    \includegraphics[width=1.93056in,height=3.5379in]{assets/image1.png}
-\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth]{assets/image1.png}
+    \caption{Flowchart of the shared feasibility repair procedure (\texttt{ESBase.repair}).}
+    \label{fig:es-repair}
+\end{figure}
 
-\subsubsection{Single parent evolution
-strategy}\label{single-parent-evolution-strategy}
+\subsubsection{Single parent evolution strategy}
 
-The (1+1)-ES consists of one parent and one child. The algorithm starts by initializing a parent as a weight vector of size \emph{n}, where \emph{n} is equal to the number of assets. Each value is generated independently, sampled uniformly from {[}0,1{]}. The index identifies the asset, while the corresponding weight represents the fraction of the portfolio allocated to that asset. The initialized vector is immediately passed through the repair function to ensure that all constraints are satisfied.
+The (1+1)-ES consists of one parent and one child. The algorithm starts by initializing a parent as a weight vector of size \emph{n}, where \emph{n} is equal to the number of assets. Each value is generated independently, sampled uniformly from $[0,1]$. The index identifies the asset, while the corresponding weight represents the fraction of the portfolio allocated to that asset. The initialized vector is immediately passed through the repair function to ensure that all constraints are satisfied.
 
 After initialization, the variance of the parent is calculated and used as the selection criterion. A child is then created by mutating the parent using normally distributed noise scaled by the mutation step-size $\sigma$. The child is repaired and evaluated in the same way as the parent, and the individual with the lowest variance survives
 to the next generation.
 
 The mutation step-size adapts after every evaluation using the 1/5 success rule. If the child variance is lower than the parent variance, $\sigma$ increases, allowing larger mutations and more exploration. If the child does not improve the parent, $\sigma$ decreases, resulting in smaller and more local changes.
 
-\begin{center}
-    \makebox[\textwidth][c]{%
-        \includegraphics[width=1.25\textwidth]{assets/image3.png}%
-    }
-\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{assets/image3.png}
+    \caption{Flowchart of the $(1+1)$-ES variant.}
+    \label{fig:es-one-plus-one}
+\end{figure}
 
 \subsubsection{Population ES: \texorpdfstring{$(\mu+\lambda)$}{(mu+lambda)}-ES and \texorpdfstring{$(\mu,\lambda)$}{(mu,lambda)}-ES}
-\label{sec:population-es}
 
 The Plus $(\mu+\lambda)$ and comma selection $(\mu,\lambda)$ strategies are population-based extensions of the original (1+1)-ES. They use a population of $\mu$ parents and create $\lambda$ offspring per generation. The main difference between the two algorithms is selection. In Plus-selection, both parents and offspring can survive to the next generation, while in Comma-selection, only the offspring are set to compete.
 
-\begin{center}
-    \includegraphics[width=4in,height=5in]{assets/image4.png}
-\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{assets/image4.png}
+    \caption{Flowchart of the population-based $(\mu+\lambda)$-ES and $(\mu,\lambda)$-ES variants.}
+    \label{fig:es-population}
+\end{figure}
 
-\paragraph{Algorithm design}\label{algorithm-design}
+\paragraph{Algorithm design}
 
 Ten parents are randomly initialized and repaired. Each with an individual step-size per asset and initialized to the same value. Shared seeds ensure identical initial parents across variants for fair comparison.
 
@@ -127,61 +130,64 @@ The child mutates its step-sizes and then its weights. Its step-sizes are scaled
 
 Finally the archive is updated whenever an evaluation finds a better portfolio. $(\mu,\lambda)$ does not use the archive to create or select new individuals, making it non-elitist.
 
-\subsection{Experimental setup}\label{experimental-setup}
+\subsection{Experimental setup}
 
-All three ES variants were run on the same 15 cases. This was done with 10 seeded runs per case and variant, using the same budget of 30,000 evaluations, giving 450 runs in total. The experiment runner \emph{benchmark.py} recorded variance, expected return and runtime. The number of feasible runs out of 10 is reported, and the variance statistics use feasible runs only.
+All three ES variants were run on the same 15 cases. This was done with 10 seeded runs per case and variant, using the same budget of 30,000 evaluations, giving 450 runs in total. The experiment runner \texttt{benchmark.py} recorded variance, expected return and runtime. The number of feasible runs out of 10 is reported, and the variance statistics use feasible runs only.
 
 The main measure for solution quality is the variance of the best feasible portfolio in the archive at the end of each run. For each of the 15 cases we report best variance, mean variance and their standard deviation.
 
-Runtime is the time from initialization until the budget (30,000 evaluations) is used for one run. It includes every evaluation with repair. It does not include loading the data. The mean runtime \emph{s} over 10 runs can be found in the table below. Parameter settings and instructions for reproducing the experiments can be found in the README.
+Runtime is the time from initialization until the budget (30,000 evaluations) is used for one run. It includes every evaluation with repair. It does not include loading the data. The mean runtime (s) over 10 runs can be found in the table below. Parameter settings and instructions for reproducing the experiments can be found in the README.
 
-\subsection{Results and comparison}\label{results-and-comparison}
+\subsection{Results and comparison}
 
 All 450 runs returned a feasible portfolio, which shows that the repair method successfully enforced the portfolio constraints throughout the experiments.
 
-\begin{center}
-    \makebox[\textwidth][c]{%
-        \includegraphics[width=6.26772in,height=7.375in]{assets/image5.png}%
-    }
-\end{center}
+\begin{table}[H]
+    \centering
+    \caption{Summary of portfolio optimization results across all 15 test cases and three ES variants (10 runs each, 30,000 evaluations per run).}
+    \label{tab:es-summary}
+    \includegraphics[width=\textwidth]{assets/image5.png}
+\end{table}
 
-\subsubsection{Achieved variance}\label{achieved-variance}
+\subsubsection{Achieved variance}
 
-The table above summarizes the results of all 15 cases. The (1+1)-ES has the highest best and mean variance in every case, while the two population variants reach clearly lower variances, with $(\mu+\lambda)$-ES having the lowest mean variance in 7/15 cases and $(\mu,\lambda)$-ES in 8/15.
+Table~\ref{tab:es-summary} summarizes the results of all 15 cases. The (1+1)-ES has the highest best and mean variance in every case, while the two population variants reach clearly lower variances, with $(\mu+\lambda)$-ES having the lowest mean variance in 7/15 cases and $(\mu,\lambda)$-ES in 8/15.
 
 The standard deviation column shows how much the results vary between seeds. On port1, both population variants have very low standard deviations, indicating highly consistent results across the ten runs. On the larger datasets, the spread grows. Neither population variant is consistently more stable, with $(\mu+\lambda)$-ES having the lower standard deviation in 7/15 cases and $(\mu,\lambda)$-ES in 8/15, equal to the distribution of the lowest mean variance.
 
 Runtime gives another perspective on the trade-off between solution quality and computational cost. For port5\_alpha050, the largest dataset, the mean runtime was approximately 0.70 seconds for (1+1)-ES, 1.17 seconds for $(\mu+\lambda)$-ES, and 1.13 seconds for $(\mu,\lambda)$-ES. (1+1)-ES is the fastest variant, and the conclusion holds for all the other datasets as well. However, it is the weakest in terms of achieved variance. The two population-based variants require slightly more runtime. The results also show a trend where the runtime increases the bigger the dataset and the stricter the return targets get.
 The benchmark was run on an Apple M3 CPU.
 
-The heatmap illustrates parts of the summary table in another way. It shows how far each variant is above the best variant in the same case, as a percentage. The left panel compares the best variance and the right panel the mean variance across the 10 seeds to ensure that a lucky run won't be misleading. 0\% marks the best tested variant, not the true optimum. In both panels, the (1+1)-ES clearly performs worse, and on port2--port5 the color illustrates how the gap to the best found solution widens as the return target becomes stricter, exceeding 100\% on port2\_alpha075 and port5\_alpha075. The two population variants perform similarly: their best runs differ by at most 1.69\%, and their means by at most 5\%.
+Figure~\ref{fig:es-heatmaps} illustrates parts of the summary table in another way. It shows how far each variant is above the best variant in the same case, as a percentage. The left panel compares the best variance and the right panel the mean variance across the 10 seeds to ensure that a lucky run won't be misleading. 0\% marks the best tested variant, not the true optimum. In both panels, the (1+1)-ES clearly performs worse, and on port2--port5 the color illustrates how the gap to the best found solution widens as the return target becomes stricter, exceeding 100\% on port2\_alpha075 and port5\_alpha075. The two population variants perform similarly: their best runs differ by at most 1.69\%, and their means by at most 5\%.
 
-\begin{center}
-    \makebox[\textwidth][c]{%
-        \includegraphics[width=5.76966in,height=3.91275in]{assets/image7.png}%
-    }
-\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{assets/image7.png}
+    \caption{Relative difference (\%) in best and mean portfolio variance compared to the best tested ES variant per case.}
+    \label{fig:es-heatmaps}
+\end{figure}
 
-\subsubsection{Convergence}\label{convergence}
+\subsubsection{Convergence}
 
-The convergence plot further illustrate the trend found in both the summary table and the heatmaps. It is clear that (1+1)-ES performs poorly compared to $(\mu+\lambda)$-ES and $(\mu,\lambda)$-ES across all datasets, while the latter two follow each other closely. An interesting observation is that (1+1)-ES seems to flatten around 5,000 evaluations, after which the search stagnates and is unable to find further improvements. The population-based variants also seem to find strong
-solutions relatively early, but slowly improves throughout the 30,000 evaluations. All convergence curves are relatively smooth, with little fluctuation between evaluations. This is because the plots show the archive-best variance, which can only improve or remain unchanged, and because the curves are averaged across the 10 runs.
+Figure~\ref{fig:es-convergence} further illustrates the trend found in both the summary table and the heatmaps. It is clear that (1+1)-ES performs poorly compared to $(\mu+\lambda)$-ES and $(\mu,\lambda)$-ES across all datasets, while the latter two follow each other closely. An interesting observation is that (1+1)-ES seems to flatten around 5,000 evaluations, after which the search stagnates and is unable to find further improvements. The population-based variants also seem to find strong
+solutions relatively early, but slowly improves throughout the 30,000 evaluations. All convergence curves are relatively smooth, with little fluctuation between evaluations. This is because the plot shows the archive-best variance, which can only improve or remain unchanged, and because the curves are averaged across the 10 runs.
 
-\begin{center}
-    \makebox[\textwidth][c]{%
-        \includegraphics[width=6.55729in,height=3.98547in]{assets/image6.png}%
-    }
-\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{assets/image6.png}
+    \caption{Convergence on \texttt{port5\_alpha050}: evaluations versus mean archive-best portfolio variance (log scale) across 10 runs for all three ES variants.}
+    \label{fig:es-convergence}
+\end{figure}
 
-\subsection{Discussion and analysis}\label{discussion-and-analysis}
+\subsection{Discussion and analysis}
 
-\subsubsection{Selection}\label{selection}
+\subsubsection{Selection}
 
 As the results in the previous section showed, the practical difference between $(\mu+\lambda)$-ES and $(\mu,\lambda)$-ES is small, both in variance and standard deviation. However it is interesting that the variants differ more in how they converge. Both improve at almost the same rate during the first few thousand evaluations, but $(\mu,\lambda)$-ES tends to keep refining for longer. A possible explanation is how each selection rule affects step-sizes. In $(\mu+\lambda)$-ES, a parent with a good result can survive for several generations, preserving a step-size that gets too big to improve the portfolio further.
 
 Since parents cannot survive in $(\mu,\lambda)$-ES, newly adapted step-sizes are tested in every generation, and step-size configurations associated with poorly performing offspring are less likely to be carried forward. However, this does not guarantee that the current population improves in every generation. Even if every offspring is feasible, they might all have higher variance than the previous population's best candidate. That previous candidates are discarded from the next parent population, so the current best variance can worsen from one generation to another. The archive, on the other hand, can only improve, since it only updates when a better candidate is found.
 
-\subsubsection{Step-size adaptation}\label{step-size-adaptation}
+\subsubsection{Step-size adaptation}
 
 (1+1)-ES compares one parent and one child at each step, and adapts a single step-size for all assets using the 1/5th success rule. Since selection strategy and step-size control are the main differences between the population variants and (1+1)-ES, the combination of them is most likely to be the reason (1+1)-ES performs significantly worse than the population strategies.
 
@@ -189,12 +195,11 @@ The 1/5th rule increases or decreases the step-size based on success or failure,
 
 Self-adaption mitigates this because every asset carries its own step-size, and step-sizes are not judged directly. The step-sizes are carried together with the individuals, meaning that step-sizes associated with successful children can survive and continue evolving. This allows the population variants to adapt the mutation size separately for different portfolio weights rather than using one global value. As the step-sizes were not recorded, this explanation is based on assumption rather than direct measurements.
 
-\subsubsection{Problem size and return
-target}\label{problem-size-and-return-target}
+\subsubsection{Problem size and return target}
 
 With larger problem-sizes, the dimensionality increases. Results show that this is a challenge for all the variants, but especially for single parent selection. The population-based variants handle more complex problems better, through self-adaptation and larger selection pools. However, performance still decreases when the number of assets increases. Runtime also increases with the number of assets. This is because calculating portfolio variance requires operations on the covariance matrix.
 
-Lower $\alpha$ produces a lower required return \(R_{\min}\), which gives the algorithms more freedom to choose low-risk portfolios. As $\alpha$ increases, the return requirement becomes stricter, which can reducing the number of feasible portfolio allocations and causing the optimal variance to increase. This increase is therefore partly a property of the optimization problem itself rather than only a result of the algorithm performance. Of the three variants, (1+1)-ES appears to suffer the most from high a $\alpha$-value. This is clearly shown by the increasing gap in four of the five datasets in the heatmaps.
+Lower $\alpha$ produces a lower required return \(R_{\min}\), which gives the algorithms more freedom to choose low-risk portfolios. As $\alpha$ increases, the return requirement becomes stricter, which can reduce the number of feasible portfolio allocations and cause the optimal variance to increase. This increase is therefore partly a property of the optimization problem itself rather than only a result of the algorithm performance. Of the three variants, (1+1)-ES appears to suffer the most from a high $\alpha$-value. This is clearly shown by the increasing gap in four of the five datasets in the heatmaps.
 
 \subsubsection{Repair}\label{repair}
 
@@ -202,22 +207,20 @@ The repair procedure influences how the algorithms move through the search space
 
 Repair ensured that all 450 final solutions satisfied the constraints. This makes the comparison between the three ES variants more consistent, since all candidates are evaluated with the same constraint-handling procedure. At the same time, repair changes the solutions produced by mutation, meaning that the search is not determined by mutation alone, and feasibility alone does not imply a low-variance solution. Projection can set some weights to zero, while the return repair can move the solution toward the highest-return asset. This may reduce the effect of some mutations, especially near the boundaries of the feasible region. All three variants use the same repair method, but differ in selection and step-size adaptation. The two population variants use the same mutation and self-adaptation procedures, so differences between them may be related to their selection strategies.
 
-\subsubsection{Failures: stagnation and unsuccessful
-runs}\label{failures-stagnation-and-unsuccessful-runs}
+\subsubsection{Failures: stagnation and unsuccessful runs}
 
 It is important to distinguish between an unsuccessful optimization and an infeasible solution. All 450 runs produced feasible solutions, meaning that poor performance was caused by optimization quality rather than constraint violations.
 
 The population-based variants show less stagnation, but the convergence curves indicate that they are still improving after many evaluations. This suggests that the fixed evaluation budget may limit their performance. A possible explanation for the stagnation is that the search settles around a suboptimal set of assets, where weights that have reached zero may require larger mutations to become relevant again.
 
-\subsubsection{Limitations}\label{limitations}
+\subsubsection{Limitations}
 
 (1+1)-ES is strongly limited by its simple selection method and 1/5 step-size rule. It restricts the algorithm's search space, making it too simple to grasp high-dimensional portfolio problems. One of the advantages of plus selection is its selection method, but it can also be a limitation. Since strong parents can survive several generations, they may also cause stagnation. Comma selection may have an opposite problem. Since only children can survive to the next generation, they can lose strong parents and the new generation can be weaker than the last. The larger complexity of the population based algorithms is mostly an advantage, but it also makes it harder to interpret how different mechanisms influence the results.
 
 The experimental setup also introduce a limitation. All runs use a fixed evaluation budget of 30,000 evaluations, which may be too small for the larger datasets where the population variants are still improving near the end of the runs. This could be solved by implementing a stop-criteria based on variance stagnation.
 
-Only the archive-best history was recorded, but step-size, population, and repair-histories was not. This limits our ability to directly explain why the algorithms stagnate or why certain search behaviors occur. Therefore, some explanations in the discussion are based on observed convergence patterns rather than directly measured internal behavior. With more time, a larger ablation study and more data analysis is recommended. 
+Only the archive-best history was recorded, but step-size, population, and repair-histories were not. This limits our ability to directly explain why the algorithms stagnate or why certain search behaviors occur. Therefore, some explanations in the discussion are based on observed convergence patterns rather than directly measured internal behavior. With more time, a larger ablation study and more data analysis is recommended. 
 
-\subsection{Conclusion}\label{conclusion}
+\subsection{Conclusion}
 
-Across the 15 test cases and 450 runs, all three ES variants produced feasible portfolios. The two population-based variants clearly outperformed (1+1)-ES, but performed evenly between themselves. The population variants required slightly more runtime, but also produced substantially better results. Experiments suggest that $(\mu+\lambda)$-ES and $(\mu,\lambda)$-ES could benefit from larger evaluation budgets, while (1+1)-ES is more prone to early stagnation. Since all variants was run on the same datasets and used the same $\alpha$-values, its fair to say that the results to some degree explains the abilities and limitations for the variants. However, the performance are also limited to the data and parameters used in this experiment. These historical input statistics do not establish future investment performance.
-
+Across the 15 test cases and 450 runs, all three ES variants produced feasible portfolios. The two population-based variants clearly outperformed (1+1)-ES, but performed evenly between themselves. The population variants required slightly more runtime, but also produced substantially better results. Experiments suggest that $(\mu+\lambda)$-ES and $(\mu,\lambda)$-ES could benefit from larger evaluation budgets, while (1+1)-ES is more prone to early stagnation. Since all variants were run on the same datasets and used the same $\alpha$-values, it is fair to say that the results to some degree explain the abilities and limitations for the variants. However, the performance is also limited to the data and parameters used in this experiment. These historical input statistics do not establish future investment performance.

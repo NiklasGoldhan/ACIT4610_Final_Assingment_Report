@@ -7,7 +7,7 @@
 % The algorithm uses this same idea to balance global exploration across the whole search space with focused local exploitation around the best solutions found so far.
 % In this problem, the Basic BA (without neighbourhood shrinking or site abandonment) is applied to both a discrete route-planning task in Part~A and continuous function optimization in Part~B.
 
-\subsection{Part A: Travelling Salesman Problem (TSP)}
+\subsection{Travelling Salesman Problem (TSP)}
 
 The Travelling Salesman Problem (TSP) models a delivery vehicle that starts at a depot, visits \(n\) distinct cities exactly once and returns to the starting depot.
 Because the distance between any two cities is the same in both directions, this is a symmetric TSP.
@@ -25,11 +25,12 @@ To check how close a possible route is to the known best solution \(L^*\), a per
     \text{Gap}(\%) = 100 \times \frac{L_{\text{BA}} - L^*}{L^*}.
 \end{equation}
 
-The experiments test six standard 2D symmetric benchmark instances from the TSPLIB library.
+The experiments test six standard 2D symmetric benchmark instances from the TSPLIB library \cite{Reinelt1991}.
 Table~\ref{tab:benchmark_instances} lists the exact filenames, city counts, distance types and known optimal route lengths.
 These optimal lengths are only used at the end to check solution quality and compute percentage gaps, never to initialize or guide the search.
 
 \begin{table}[H]
+\centering
 \caption{TSPLIB 2D Symmetric Benchmark Instances}
 \label{tab:benchmark_instances}
 \begin{threeparttable}
@@ -47,12 +48,12 @@ Instance & Filename & Cities (\(n\)) & Edge Weight Type & Known Optimum (\(L^*\)
 \end{tabular}
 \begin{tablenotes}[flushleft]
 \small
-\item \textit{Note.} All instances use 2D Euclidean rounded distances. Known optimum values (\(L^*\)) are taken from TSPLIB reference documentation.
+\item \textit{Note.} All instances use 2D Euclidean rounded distances. Known optimum values (\(L^*\)) are taken from TSPLIB reference documentation \cite{ReineltOptima}.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
-Following the TSPLIB \texttt{EUC\_2D} rule, the distance \(d_{ij}\) between two cities at coordinates \((a_i, b_i)\) and \((a_j, b_j)\) is calculated by adding \(0.5\) to the Euclidean distance and rounding downward to the nearest integer:
+Following the TSPLIB \texttt{EUC\_2D} rule \cite{Reinelt1995}, the distance \(d_{ij}\) between two cities at coordinates \((a_i, b_i)\) and \((a_j, b_j)\) is calculated by adding \(0.5\) to the Euclidean distance and rounding downward to the nearest integer:
 \begin{equation}
     d_{ij} = \left\lfloor \sqrt{(a_i - a_j)^2 + (b_i - b_j)^2} + 0.5 \right\rfloor.
 \end{equation}
@@ -135,11 +136,12 @@ On every instance, segment reversal achieves much shorter routes, lower mean gap
 For the two smallest instances (\texttt{eil51} and \texttt{berlin52}), segment reversal reaches mean gaps of 7.35\% and 7.93\%, compared to 33.24\% and 37.32\% for swap.
 
 \begin{table}[H]
+\centering
 \caption{Performance Comparison of Swap and Segment Reversal Operators on TSPLIB Instances}
 \label{tab:summary_statistics}
 \begin{threeparttable}
 \small
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lclrccccc}
 \toprule
 Instance & Cities & Operator & \shortstack[c]{Optimum\\(\(L^*\))} & Best & Mean & \(SD\) & \shortstack[c]{Mean\\Gap (\%)} & \shortstack[c]{Mean\\Runtime (s)} \\
@@ -204,7 +206,7 @@ The path follows a clean outer loop without crossing over itself.
 \end{figure}
 
 \subsubsection{Discussion}
-The main reason segment reversal outperforms swap comes from how many city connections each move changes during the mutation is, because the swap operator exchanges two single cities, it breaks up to four connections at once and replaces them with new ones, which can often lead to the destruction of good partial routes that were already found.
+The main reason segment reversal outperforms swap comes from how many city connections each move changes during the mutation, because the swap operator exchanges two single cities, it breaks up to four connections at once and replaces them with new ones, which can often lead to the destruction of good partial routes that were already found.
 The segment reversal operator only breaks two connections at the ends of the chosen segment and keeps all inner connections intact in reverse order.
 In 2D Euclidean space, an optimal route will never cross over itself.
 Reversing the segment between two crossing lines directly uncrosses them, where swapping the two single cities cannot untangle crossings as easily without disturbing other parts of the route.

@@ -31,7 +31,7 @@ Bounds: \(x_i \in [-5.12,5.12]\). Checked: \(f(0)=0\) and \(f(0.5)=20.25D\).
 \end{equation}
 Bounds: \(x_i \in [-32.768,32.768]\). Checked: \(f(0)=0\) and \(f(1) \approx 3.62538\).
 
-The numpy function implementations were tested with a floating-point tolerance of $10^{-12}$ to confirm the global minimum along with one other control point derived from the function equations. This was done in "\textit{check\_functions.py}", with all checks passing.
+The numpy function implementations were tested with a floating-point tolerance of $10^{-12}$ to confirm the global minimum along with one other control point derived from the function equations. This was done in \texttt{check\_functions.py}, with all checks passing.
 
 \vfill
 
@@ -86,19 +86,21 @@ $E_{\max}$   & 30,000 & Maximum number of function evaluations \\
     \EndFor
     \State Reinitialize and evaluate remaining $n_s - n_b$ sites randomly
 \EndWhile
-\State \Return best solution found $(\mathbf{x}^*, f(x^*))$
+\State \Return best solution found $(\mathbf{x}^*, f(\mathbf{x}^*))$
 \end{algorithmic}
 \end{algorithm}
 
 \subsubsection{Results}
 
 Each function was run 10 times at $D=10$ and $D=30$ with a budget of 30,000 evaluations per run.
-The settings in Table~\ref{tab:bees-params} were used along with per-run seeds derived from a single master seed, 42.
+The settings in Table~\ref{tab:bees-params} were used along with per-run seeds derived from a single master seed, 42 (also documented in \texttt{BA/PartB/README.md}).
 
 \begin{table}[H]
 \centering
 \caption{Final objective values over 10 runs (30,000 evaluations each).}
 \label{tab:bafuncsummary}
+\small
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{llrrrrr}
 \toprule
 Function & $D$ & Mean initial & Best & Mean & Std & Runtime (s) \\
@@ -128,7 +130,7 @@ Performance is especially bad on Rastrigin and Rosenbrock.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{results/final_boxplots_d30.png}
-    \caption{Boxplots of final objectives for all four functions at D=30.}
+    \caption{Boxplots of final objectives for all four functions at $D=30$.}
     \label{fig:ba-boxplots}
 \end{figure}
 
@@ -143,7 +145,7 @@ Figure~\ref{fig:ba-rastrigin} shows that the best value improves rapidly before 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{results/rastrigin_convergence.png}
-    \caption{Rastrigin D=10: evaluations against mean best-so-far objective across 10 runs.}
+    \caption{Rastrigin $D=10$: evaluations against mean best-so-far objective across 10 runs.}
     \label{fig:ba-rastrigin}
 \end{figure}
 
