@@ -11,7 +11,7 @@
         </mxCell>
 
         <!-- 2. Init Population -->
-        <mxCell id="n2" value="Initialise n = 20 random routes&lt;br&gt;(City 1 fixed) &amp;amp; evaluate" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="n2" value="Initialise n&lt;sub&gt;s&lt;/sub&gt; = 20 random routes&lt;br&gt;(City 1 fixed) &amp;amp; evaluate" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="210" y="90" width="260" height="48" as="geometry" />
         </mxCell>
 
@@ -31,17 +31,17 @@
         </mxCell>
 
         <!-- 6a. Elite Sites -->
-        <mxCell id="n6a" value="Elite sites (e = 2)&lt;br&gt;ne = 20 foragers each" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="n6a" value="Elite sites (n&lt;sub&gt;e&lt;/sub&gt; = 2)&lt;br&gt;n&lt;sub&gt;re&lt;/sub&gt; = 20 foragers each" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="40" y="352" width="180" height="48" as="geometry" />
         </mxCell>
 
         <!-- 6b. Selected Sites -->
-        <mxCell id="n6b" value="Selected sites (m − e = 4)&lt;br&gt;ns = 8 foragers each" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="n6b" value="Selected sites (n&lt;sub&gt;b&lt;/sub&gt; − n&lt;sub&gt;e&lt;/sub&gt; = 4)&lt;br&gt;n&lt;sub&gt;rb&lt;/sub&gt; = 8 foragers each" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="250" y="352" width="180" height="48" as="geometry" />
         </mxCell>
 
         <!-- 6c. Global Search -->
-        <mxCell id="n6c" value="Global search (n − m = 14)&lt;br&gt;random scouts (City 1 fixed)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="n6c" value="Global search (n&lt;sub&gt;s&lt;/sub&gt; − n&lt;sub&gt;b&lt;/sub&gt; = 14)&lt;br&gt;random scouts (City 1 fixed)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="460" y="352" width="190" height="48" as="geometry" />
         </mxCell>
 

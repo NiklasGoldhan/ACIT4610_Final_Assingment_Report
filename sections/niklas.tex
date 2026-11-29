@@ -53,9 +53,9 @@ Instance & Filename & Cities (\(n\)) & Edge Weight Type & Known Optimum (\(L^*\)
 \end{threeparttable}
 \end{table}
 
-Following the TSPLIB \texttt{EUC\_2D} rule \cite{Reinelt1995}, the distance \(d_{ij}\) between two cities at coordinates \((a_i, b_i)\) and \((a_j, b_j)\) is calculated by adding \(0.5\) to the Euclidean distance and rounding downward to the nearest integer:
+Following the TSPLIB \texttt{EUC\_2D} rule \cite{Reinelt1995}, the distance \(d_{ij}\) between two cities at coordinates \((x_i, y_i)\) and \((x_j, y_j)\) is calculated by adding \(0.5\) to the Euclidean distance and rounding downward to the nearest integer:
 \begin{equation}
-    d_{ij} = \left\lfloor \sqrt{(a_i - a_j)^2 + (b_i - b_j)^2} + 0.5 \right\rfloor.
+    d_{ij} = \left\lfloor \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2} + 0.5 \right\rfloor.
 \end{equation}
 Each individual part of the route is rounded before summing the full route, including the return leg.
 At the start of each experiment, all distances are stored in an \(n \times n\) distance table, so that route lengths can be read quickly during the search.
@@ -83,15 +83,15 @@ If the two chosen positions are not right next to each other, swapping them brea
 The \textit{segment reversal operator} also picks two different positions \(i < j\) that are not City~1, but instead it reverses the order of the entire segment of cities between them.
 Reversing a segment only breaks two connections at the ends of the segment while keeping all city connections inside the segment intact in reverse order.
 
-The Basic BA begins by creating an initial population of \(n = 20\) scout bees with random routes, always placing City~1 fixed as the start.
+The Basic BA begins by creating an initial population of \(n_s = 20\) scout bees with random routes, always placing City~1 fixed as the start.
 Each scout route is evaluated for its total length, the initial best value is recorded and the population is sorted from shortest to longest route.
-In every search cycle, the algorithm performs local search on the \(m = 6\) best routes, of which the top \(e = 2\) elite routes each recruit \(n_e = 20\) forager bees, while the remaining \(m - e = 4\) selected routes each recruit \(n_s = 8\) forager bees.
+In every search cycle, the algorithm performs local search on the \(n_b = 6\) best routes, of which the top \(n_e = 2\) elite routes each recruit \(n_{re} = 20\) forager bees, while the remaining \(n_b - n_e = 4\) best routes each recruit \(n_{rb} = 8\) forager bees.
 Within each flower patch, every recruited forager tests one mutated neighbor around the site's route and only the single shortest route found in that patch is kept for the next population.
-To keep exploring new regions of the global search space, the remaining \(n - m = 14\) bees are sent out as fresh random scouts (global search).
+To keep exploring new regions of the global search space, the remaining \(n_s - n_b = 14\) bees are sent out as fresh random scouts (global search).
 At the end of the cycle, the new 20 best bees (2 elite patch winners, 4 non-elite patch winners and 14 fresh random scouts) replace the old population and are sorted again by shortest route length.
 
 Each full cycle performs \((2 \times 20) + (4 \times 8) + 14 = 86\) objective evaluations.
-Every run has a strict budget of 30,000 objective evaluations, which counts the initial scouts, all recruited neighbors (even when they are worse and not kept) and all fresh random scouts.
+Every run has a strict budget of \(E_{\max} = 30{,}000\) objective evaluations, which counts the initial scouts, all recruited neighbors (even when they are worse and not kept) and all fresh random scouts.
 The loop stops immediately once 30,000 evaluations are reached, allowing an incomplete final cycle and records the full best-so-far history along with the final best route.
 Algorithm~\ref{alg:beestsp} shows the complete TSP search procedure.
 All implementation details and parameter settings are also documented in the project \texttt{README.md}.
@@ -104,29 +104,29 @@ For each case, the experiments record the best route length, mean route length, 
 \caption{Basic Bees Algorithm for TSP}
 \label{alg:beestsp}
 \begin{algorithmic}[1]
-\State Precompute $N \times N$ rounded \texttt{EUC\_2D} distance matrix
-\State Initialize and evaluate $n$ random routes with City~1 fixed at position~1
+\State Precompute $n \times n$ rounded \texttt{EUC\_2D} distance matrix
+\State Initialize and evaluate $n_s$ random routes with City~1 fixed at position~1
 \While{fewer than $E_{\max}$ evaluations}
     \State Rank routes by total length $L(\pi)$ (ascending)
-    \For{each of the $m$ best sites}
-        \State Recruit $n_e$ foragers if among top $e$ elite sites, else $n_s$
+    \For{each of the $n_b$ best sites}
+        \State Recruit $n_{re}$ foragers if among top $n_e$ elite sites, else $n_{rb}$
         \State Set patch winner $\pi_{\text{patch}} \leftarrow$ site route
         \For{each recruited forager}
             \If{evaluation budget $E_{\max}$ is reached}
                 \State \textbf{break}
             \EndIf
             \State Generate neighbor $\pi'$ from site route via swap or segment reversal
-            \State Evaluate $L(\pi')$ and update global best $(\pi^*, L^*)$ if improved
+            \State Evaluate $L(\pi')$ and update global best $(\pi_{\text{best}}, L(\pi_{\text{best}}))$ if improved
             \If{$L(\pi') < L(\pi_{\text{patch}})$}
                 \State $\pi_{\text{patch}} \leftarrow \pi'$
             \EndIf
         \EndFor
         \State Add $\pi_{\text{patch}}$ to new population
     \EndFor
-    \State Generate and evaluate $n - m$ new random scout routes (fixing City~1) for new population
+    \State Generate and evaluate $n_s - n_b$ new random scout routes (fixing City~1) for new population
     \State Replace current population with the new population
 \EndWhile
-\State \Return best route found $(\pi^*, L^*)$
+\State \Return best route found $(\pi_{\text{best}}, L(\pi_{\text{best}}))$
 \end{algorithmic}
 \end{algorithm}
 
