@@ -59,7 +59,7 @@ Candidate solutions created by initialization, mutation or recombination may vio
 A parser validation check was done on port1.txt to test data loading against equal allocation return, equal allocation variance and target return. All passed.
 
 \subsection{Evolution Strategies}
-\subsubsection{Base and repair}
+\subsubsection{Base Algorithm and Repair Mechanism}
 
 The base class owns all shared methods between the three algorithm variants. This way all variants use the same data handling, repair procedure, objective calculation, and evaluation.
 
@@ -93,7 +93,7 @@ the projected vector is accepted directly. Otherwise, the solution is moved towa
     \label{fig:es-repair}
 \end{figure}
 
-\subsubsection{Single parent evolution strategy}
+\subsubsection{Single Parent ES}
 
 The (1+1)-ES consists of one parent and one child. The algorithm starts by initializing a parent as a weight vector of size \emph{n}, where \emph{n} is equal to the number of assets. Each value is generated independently, sampled uniformly from $[0,1]$. The index identifies the asset, while the corresponding weight represents the fraction of the portfolio allocated to that asset. The initialized vector is immediately passed through the repair function to ensure that all constraints are satisfied.
 
@@ -109,7 +109,7 @@ The mutation step-size adapts after every evaluation using the 1/5 success rule.
     \label{fig:es-one-plus-one}
 \end{figure}
 
-\subsubsection{Population ES: \texorpdfstring{$(\mu+\lambda)$}{(mu+lambda)}-ES and \texorpdfstring{$(\mu,\lambda)$}{(mu,lambda)}-ES}
+\subsubsection{Population-based ES: \texorpdfstring{$(\mu+\lambda)$}{(mu+lambda)}-ES and \texorpdfstring{$(\mu,\lambda)$}{(mu,lambda)}-ES}
 
 The Plus $(\mu+\lambda)$ and comma selection $(\mu,\lambda)$ strategies are population-based extensions of the original (1+1)-ES. They use a population of $\mu$ parents and create $\lambda$ offspring per generation. The main difference between the two algorithms is selection. In Plus-selection, both parents and offspring can survive to the next generation, while in Comma-selection, only the offspring are set to compete.
 
@@ -120,8 +120,6 @@ The Plus $(\mu+\lambda)$ and comma selection $(\mu,\lambda)$ strategies are popu
     \label{fig:es-population}
 \end{figure}
 
-\paragraph{Algorithm design}
-
 Ten parents are randomly initialized and repaired. Each with an individual step-size per asset and initialized to the same value. Shared seeds ensure identical initial parents across variants for fair comparison.
 
 Next intermediate recombination is applied. Two different parents are randomly selected, and the child gets the average of its parents weights. The average of two feasible portfolios is also feasible.
@@ -130,15 +128,15 @@ The child mutates its step-sizes and then its weights. Its step-sizes are scaled
 
 Finally the archive is updated whenever an evaluation finds a better portfolio. $(\mu,\lambda)$ does not use the archive to create or select new individuals, making it non-elitist.
 
-\subsection{Experimental setup}
+\subsection{Experimental Setup}
 
 All three ES variants were run on the same 15 cases. This was done with 10 seeded runs per case and variant, using the same budget of 30,000 evaluations, giving 450 runs in total. The experiment runner \texttt{benchmark.py} recorded variance, expected return and runtime. The number of feasible runs out of 10 is reported, and the variance statistics use feasible runs only.
 
 The main measure for solution quality is the variance of the best feasible portfolio in the archive at the end of each run. For each of the 15 cases we report best variance, mean variance and their standard deviation.
 
-Runtime is the time from initialization until the budget (30,000 evaluations) is used for one run. It includes every evaluation with repair. It does not include loading the data. The mean runtime (s) over 10 runs can be found in the table below. Parameter settings and instructions for reproducing the experiments can be found in the README.
+Runtime is the time from initialization until the budget (30,000 evaluations) is used for one run. It includes every evaluation with repair. It does not include loading the data. The mean runtime (s) over 10 runs can be found in the table below. Parameter settings and instructions for reproducing the experiments can be found in the \texttt{README}.
 
-\subsection{Results and comparison}
+\subsection{Results}
 
 All 450 runs returned a feasible portfolio, which shows that the repair method successfully enforced the portfolio constraints throughout the experiments.
 
@@ -149,7 +147,7 @@ All 450 runs returned a feasible portfolio, which shows that the repair method s
     \includegraphics[width=\textwidth]{assets/image5.png}
 \end{table}
 
-\subsubsection{Achieved variance}
+\subsubsection{Achieved Variance}
 
 Table~\ref{tab:es-summary} summarizes the results of all 15 cases. The (1+1)-ES has the highest best and mean variance in every case, while the two population variants reach clearly lower variances, with $(\mu+\lambda)$-ES having the lowest mean variance in 7/15 cases and $(\mu,\lambda)$-ES in 8/15.
 
@@ -179,15 +177,19 @@ solutions relatively early, but slowly improves throughout the 30,000 evaluation
     \label{fig:es-convergence}
 \end{figure}
 
-\subsection{Discussion and analysis}
+\subsection{Discussion}
 
-\subsubsection{Selection}
+This section interprets the results in terms of the main design choice of the ES variants:
+selection, step-size adaptation, problem size and return target, and repair. Followed by 
+a discussion of the unsuccessful runs and limitations of the experiment.
+
+\subsubsection{Selection Strategy}
 
 As the results in the previous section showed, the practical difference between $(\mu+\lambda)$-ES and $(\mu,\lambda)$-ES is small, both in variance and standard deviation. However it is interesting that the variants differ more in how they converge. Both improve at almost the same rate during the first few thousand evaluations, but $(\mu,\lambda)$-ES tends to keep refining for longer. A possible explanation is how each selection rule affects step-sizes. In $(\mu+\lambda)$-ES, a parent with a good result can survive for several generations, preserving a step-size that gets too big to improve the portfolio further.
 
 Since parents cannot survive in $(\mu,\lambda)$-ES, newly adapted step-sizes are tested in every generation, and step-size configurations associated with poorly performing offspring are less likely to be carried forward. However, this does not guarantee that the current population improves in every generation. Even if every offspring is feasible, they might all have higher variance than the previous population's best candidate. That previous candidates are discarded from the next parent population, so the current best variance can worsen from one generation to another. The archive, on the other hand, can only improve, since it only updates when a better candidate is found.
 
-\subsubsection{Step-size adaptation}
+\subsubsection{Step-size Adaptation}
 
 (1+1)-ES compares one parent and one child at each step, and adapts a single step-size for all assets using the 1/5th success rule. Since selection strategy and step-size control are the main differences between the population variants and (1+1)-ES, the combination of them is most likely to be the reason (1+1)-ES performs significantly worse than the population strategies.
 
@@ -195,7 +197,7 @@ The 1/5th rule increases or decreases the step-size based on success or failure,
 
 Self-adaption mitigates this because every asset carries its own step-size, and step-sizes are not judged directly. The step-sizes are carried together with the individuals, meaning that step-sizes associated with successful children can survive and continue evolving. This allows the population variants to adapt the mutation size separately for different portfolio weights rather than using one global value. As the step-sizes were not recorded, this explanation is based on assumption rather than direct measurements.
 
-\subsubsection{Problem size and return target}
+\subsubsection{Problem Size and Return Target}
 
 With larger problem-sizes, the dimensionality increases. Results show that this is a challenge for all the variants, but especially for single parent selection. The population-based variants handle more complex problems better, through self-adaptation and larger selection pools. However, performance still decreases when the number of assets increases. Runtime also increases with the number of assets. This is because calculating portfolio variance requires operations on the covariance matrix.
 
@@ -207,7 +209,7 @@ The repair procedure influences how the algorithms move through the search space
 
 Repair ensured that all 450 final solutions satisfied the constraints. This makes the comparison between the three ES variants more consistent, since all candidates are evaluated with the same constraint-handling procedure. At the same time, repair changes the solutions produced by mutation, meaning that the search is not determined by mutation alone, and feasibility alone does not imply a low-variance solution. Projection can set some weights to zero, while the return repair can move the solution toward the highest-return asset. This may reduce the effect of some mutations, especially near the boundaries of the feasible region. All three variants use the same repair method, but differ in selection and step-size adaptation. The two population variants use the same mutation and self-adaptation procedures, so differences between them may be related to their selection strategies.
 
-\subsubsection{Failures: stagnation and unsuccessful runs}
+\subsubsection{Stagnation and Unsuccessful Runs}
 
 It is important to distinguish between an unsuccessful optimization and an infeasible solution. All 450 runs produced feasible solutions, meaning that poor performance was caused by optimization quality rather than constraint violations.
 
