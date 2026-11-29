@@ -45,7 +45,7 @@ Every evaluation counts towards the budget, and the algorithm throws an exceptio
 
 \begin{table}[H]
 \centering
-\caption{Parameters used in the experiment, selected with exploratory testing.}
+\caption{Experiment parameters, selected through exploratory testing.}
 \label{tab:bees-params}
 \begin{tabular}{lll}
 \hline
@@ -101,6 +101,7 @@ The settings in Table~\ref{tab:bees-params} were used along with per-run seeds d
 \label{tab:bafuncsummary}
 \small
 \setlength{\tabcolsep}{4.5pt}
+\begin{threeparttable}
 \begin{tabular}{llrrrrr}
 \toprule
 Function & $D$ & Mean initial & Best & Mean & Std & Runtime (s) \\
@@ -117,8 +118,9 @@ Ackley     & 10 & 20.5 & $4.51\times10^{-9}$ & $9.72\times10^{-9}$ & $3.99\times
 \end{tabular}
 \begin{tablenotes}[flushleft]
 \small
-\item Benchmark was performed on an AMD Ryzen 7 9800X3D.
+\item \textit{Note.} Benchmark was performed on an AMD Ryzen 7 9800X3D.
 \end{tablenotes}
+\end{threeparttable}
 \end{table}
 
 Table~\ref{tab:bafuncsummary} summarises the results of all four functions, and Figure~\ref{fig:ba-boxplots} shows the distribution of final values at $D=30$.
