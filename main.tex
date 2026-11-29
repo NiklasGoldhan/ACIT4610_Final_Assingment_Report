@@ -33,6 +33,21 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage[all]{hypcap}
 
+\newcommand{\partcover}[3]{%
+  \clearpage
+  \thispagestyle{empty}
+  \vspace*{\fill}
+  \begin{center}
+    {\Large\bfseries #1\par}
+    \vspace{3cm}
+    \includegraphics[width=0.8\textwidth]{#2}\par
+    \vspace{1em}
+    {\small #3\par}
+  \end{center}
+  \vspace*{\fill}
+  \clearpage
+}
+
 % Paper metadata
 \title{\textbf{Final Portfolio}}
 
@@ -91,7 +106,13 @@
 \newpage
 
 % Main content
+
+\partcover{Bees Algorithm for Continuous and Discrete Problems}
+          {assets/ba_illustration.png}
+          {Illustration of BA. Generated with ChatGPT Images 2.6.}
+
 \section{Bees Algorithm}
+
 The bees algorithm (BA) is a swarm intelligence algorithm which mimics the food foraging behavior of bees. 
 Introduced by Pham and colleagues in 2006 \cite{Pham2006}, it has applications in both combinatorial and continuous function optimization. 
 In this section, we will examine the algorithm's capabilities across both problem types, focusing on the Travelling Salesman Problem to assess combinatorial optimization and four different functions in high-dimensional spaces to assess continuous function optimization.

@@ -1,17 +1,9 @@
 % !TEX root = ../main.tex
 \newpage
-\section{Portfolio Optimization with Evolution Strategies}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.65\textwidth]{assets/image2.png}
-    \caption{Illustration of ES \cite{Ha2017}}
-    \label{fig:es-illustration}
-\end{figure}
-
-\newpage
-
-\subsection{Problem formulation}
+\partcover{Portfolio Optimization with Evolution Strategies}
+          {assets/image2.png}
+          {Illustration of ES \cite{Ha2017}}
+\section{Problem Description}
 
 For problem 2 we are implementing three different Evolution Strategies (ES), that will allocate an investment budget across \emph{n} assets. The goal is to find an allocation that minimises portfolio risk while meeting the minimum expected return, and simultaneously satisfying a set of constraints. Solutions are compared based on variance, and lower variance represents a better solution. Evolution strategies used are (1+1)-ES, $(\mu+\lambda)$-ES and $(\mu,\lambda)$-ES.
 
