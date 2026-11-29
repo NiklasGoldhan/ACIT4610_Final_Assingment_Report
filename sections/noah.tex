@@ -1,7 +1,7 @@
 % !TEX root = ../main.tex
 \subsection{Continuous Function Optimization}
 In this section, the Bees Algorithm is applied for the purposes of continuous function optimization.
-Here the representation is a vector of D real numbers, where D is the number of dimensions.
+Here the representation is a vector of D real numbers, where D is the number of dimensions. Each function is to be run 10 times at $D=10$ and $D=30$ with a budget of 30,000 evaluations per run.
 
 The functions we aim to optimize are unshifted, noiseless functions from Surjanovic and Bingham's Simon Fraser University collection \cite{surjanovic_bingham}. 
 
@@ -92,7 +92,6 @@ $E_{\max}$   & 30,000 & Maximum number of function evaluations \\
 
 \subsubsection{Results}
 
-Each function was run 10 times at $D=10$ and $D=30$ with a budget of 30,000 evaluations per run.
 The settings in Table~\ref{tab:bees-params} were used along with per-run seeds derived from a single master seed, 42 (also documented in \texttt{BA/PartB/README.md}).
 
 \begin{table}[H]
