@@ -129,7 +129,7 @@ The child mutates its step-sizes and then its weights. Its step-sizes are scaled
 
 Finally the archive is updated whenever an evaluation finds a better portfolio. $(\mu,\lambda)$ does not use the archive to create or select new individuals, making it non-elitist.
 
-\subsection{Experimental Setup}
+\subsection{Experiment Setup}
 
 All three ES variants were run on the same 15 cases. This was done with 10 seeded runs per case and variant, using the same budget of 30,000 evaluations, giving 450 runs in total. The experiment runner \texttt{benchmark.py} recorded variance, expected return and runtime. The number of feasible runs out of 10 is reported, and the variance statistics use feasible runs only.
 
