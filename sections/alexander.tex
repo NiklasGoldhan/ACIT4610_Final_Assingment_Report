@@ -3,15 +3,40 @@
 \partcover{Portfolio Optimization with Evolution Strategies}
           {assets/image2.png}
           {Illustration of ES \cite{Ha2017}}
-\section{Problem Description}
 
-For problem 2 we are implementing three different Evolution Strategies (ES), that will allocate an investment budget across \emph{n} assets. The goal is to find an allocation that minimises portfolio risk while meeting the minimum expected return, and simultaneously satisfying a set of constraints. Solutions are compared based on variance, and lower variance represents a better solution. Evolution strategies used are (1+1)-ES, $(\mu+\lambda)$-ES and $(\mu,\lambda)$-ES.
+\section{Portfolio Optimization with Evolution Strategies}
 
-\subsection{Datasets and return targets}\label{datasets-and-return-targets}
+Evolution Strategies (ES) are evolutionary algorithms for continuous optimization that adapt
+their mutation step-sizes during the search process. In this section, three variants, (1+1)-ES, $(\mu+\lambda)$-ES and
+$(\mu,\lambda)$-ES, are compared on a constrained portfolio optimization
+problem, with each run limited to 30,000 objective evaluations.
+
+\subsection{Problem Description}
+
+The task is to allocate an investment budget across $n$ assets so that portfolio risk, measured as variance, is minimised
+while meeting the minimum expected return and satisfying a set of constraints. A solution is a
+portfolio weight vector $w$, where $w_i$ is the fraction of the budget allocated to asset $i$:
+
+\begin{align*}
+\text{minimize}   \quad & V(w) = w^\top \Sigma w \\
+\text{subject to} \quad & \textstyle\sum_{i=1}^{n} w_i = 1, \\
+                        & w_i \ge 0, \quad i = 1,\dots,n, \\
+                        & R(w) = r^\top w \ge R_{\min},
+\end{align*}
+
+where $\Sigma$ is the covariance matrix, $r$ is the vector of asset mean
+returns and $R_{\min}$ is the return target
+(Section~\ref{datasets-and-return-targets}).
+
+The first constraint ensures that the entire budget is allocated, and the
+second stipulates that negative positions are not allowed. The third requires the
+portfolio's expected return to reach at least the target $R_{\min}$.
+
+\subsection{Datasets and Return Targets}\label{datasets-and-return-targets}
 
 We used the five standard portfolio optimization datasets from OR-Library \cite{BeasleyORLib}: port1, port2, port3, port4, and port5. The datasets contain 31, 85, 89, 98, and 225 assets. For every asset, the dataset contains the mean and the standard deviation of its return, together with the pairwise correlation values between the assets.
 
-The correlation values and standard deviations are used to form the covariance matrix $\Sigma$, calculated as
+The correlation values and standard deviations are used to form the covariance matrix $\Sigma$:
 
 \[
 \Sigma_{ij} = s_i s_j C_{ij}
@@ -32,20 +57,6 @@ R_{\min}(\alpha) = (1-\alpha)R_{eq} + \alpha r_{\max},
 Higher $\alpha$-value produces a stricter return requirement, by moving the target closer to the return of the asset with the highest expected return. Three $\alpha$-value and five datasets makes for a total of 15 test cases.
 
 \subsection{Validation}
-
-A feasible portfolio must satisfy three constraints:
-
-\[
-\begin{alignedat}{2}
-\text{Minimize} \quad & V(\mathbf{w}) = \mathbf{w}^T \Sigma \mathbf{w} \\[0.5em]
-\text{Subject to} \quad
-& \sum_{i=1}^{n} w_i = 1 \\
-& w_i \geq 0, \quad i = 1, \ldots, n \\
-& R(\mathbf{w}) \geq R_{\min}
-\end{alignedat}
-\]
-
-First, the portfolio weights must sum to one, ensuring the entire budget is allocated. Secondly, all portfolio weights must be non-negative, implying that negative positions are not allowed. And thirdly, the portfolio is required to achieve at least the minimum expected return $R(\mathbf{w}) = \mathbf{r}^{T}\mathbf{w}$, where $\mathbf{r}$ is the vector of asset mean returns and $\mathbf{w}$ is the portfolio weight vector. A feasible solution must satisfy $R(\mathbf{w}) \geq R_{\min}$. A numerical tolerance of \(10^{-8}\) is applied to all constraints to account for floating-point errors.
 
 Candidate solutions created by initialization, mutation or recombination may violate the problem's constraints. The shared repair method therefore ensures feasibility in the base algorithm before the portfolio variance is evaluated.
 A parser validation check was done on port1.txt to test data loading against equal allocation return, equal allocation variance and target return. All passed.
@@ -126,7 +137,7 @@ All three ES variants were run on the same 15 cases. This was done with 10 seede
 
 The main measure for solution quality is the variance of the best feasible portfolio in the archive at the end of each run. For each of the 15 cases we report best variance, mean variance and their standard deviation.
 
-Runtime is the time from initialization until the budget (30,000 evaluations) is used for one run. It includes every evaluation with repair. It does not include loading the data. The mean runtime (s) over 10 runs can be found in the table below. Parameter settings and instructions for reproducing the experiments can be found in the \texttt{README}.
+Runtime is the time from initialization until the budget (30,000 evaluations) is used for one run. It includes every evaluation with repair. It does not include loading the data. The mean runtime (s) over 10 runs can be found in Table~\ref{tab:es-summary}. Parameter settings and instructions for reproducing the experiments can be found in the \texttt{README}.
 
 \subsection{Results}
 
