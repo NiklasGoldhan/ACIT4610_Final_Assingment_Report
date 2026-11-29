@@ -60,8 +60,7 @@ A numerical tolerance of $10^{-8}$ is applied to all constraints to account for 
 Candidate solutions created by initialization, mutation or recombination may violate the problem's constraints. The shared repair method therefore ensures feasibility in the base algorithm before the portfolio variance is evaluated.
 A parser validation check was done on port1.txt to test data loading against equal allocation return, equal allocation variance and target return. All passed.
 
-\subsection{Evolution Strategies}
-\subsubsection{Base Algorithm and Repair Mechanism}
+\subsection{Implementation}
 
 The base class owns all shared methods between the three algorithm variants. This way all variants use the same data handling, repair procedure, objective calculation, and evaluation.
 
