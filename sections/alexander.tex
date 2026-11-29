@@ -94,7 +94,7 @@ $j$ is the asset with the highest mean return ($r_{\max}$), and $\mathbf{e}_j$ i
     \label{fig:es-repair}
 \end{figure}
 
-\subsubsection{Single Parent ES}
+\subsubsection{Single-Parent ES}
 
 The (1+1)-ES consists of one parent and one child. The algorithm starts by initializing a parent as a weight vector of size $n$, where $n$ is equal to the number of assets. Each value is generated independently, sampled uniformly from $[0,1]$. The index identifies the asset, while the corresponding weight represents the fraction of the portfolio allocated to that asset. The initialized vector is immediately passed through the repair function to ensure that all constraints are satisfied.
 
@@ -110,7 +110,7 @@ The mutation step-size adapts after every evaluation using the 1/5 success rule.
     \label{fig:es-one-plus-one}
 \end{figure}
 
-\subsubsection{Population-based ES: \texorpdfstring{$(\mu+\lambda)$}{(mu+lambda)}-ES and \texorpdfstring{$(\mu,\lambda)$}{(mu,lambda)}-ES}
+\subsubsection{Population-Based ES: \texorpdfstring{$(\mu+\lambda)$}{(mu+lambda)}-ES and \texorpdfstring{$(\mu,\lambda)$}{(mu,lambda)}-ES}
 
 The Plus $(\mu+\lambda)$ and comma selection $(\mu,\lambda)$ strategies are population-based extensions of the original (1+1)-ES. They use a population of $\mu$ parents and create $\lambda$ offspring per generation. The main difference between the two algorithms is selection. In Plus-selection, both parents and offspring can survive to the next generation, while in Comma-selection, only the offspring are set to compete.
 
@@ -129,7 +129,7 @@ The child mutates its step-sizes and then its weights. Its step-sizes are scaled
 
 Finally the archive is updated whenever an evaluation finds a better portfolio. $(\mu,\lambda)$ does not use the archive to create or select new individuals, making it non-elitist.
 
-\subsection{Experiment Setup}
+\subsection{Experimental Setup}
 
 All three ES variants were run on the same 15 cases. This was done with 10 seeded runs per case and variant, using the same budget of 30,000 evaluations, giving 450 runs in total. The experiment runner \texttt{benchmark.py} recorded variance, expected return and runtime. The number of feasible runs out of 10 is reported, and the variance statistics use feasible runs only.
 
