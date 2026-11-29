@@ -94,6 +94,23 @@ $j$ is the asset with the highest mean return ($r_{\max}$), and $\mathbf{e}_j$ i
     \label{fig:es-repair}
 \end{figure}
 
+% TODO (we write this): lead-in sentence referencing Algorithm~\ref{alg:repair}
+
+\begin{algorithm}[H]
+\caption{Shared Feasibility Repair}
+\label{alg:repair}
+\begin{algorithmic}[1]
+\State Project candidate $\mathbf{z}$ so all weights are non-negative and sum to 1, giving $\mathbf{q}$
+\If{$R(\mathbf{q}) < R_{\min}$}
+    \State Shift $\mathbf{q}$ towards the highest-return asset $\mathbf{e}_j$ by factor $\beta$
+\EndIf
+\If{any constraint is still violated}
+    \State \textbf{raise} error
+\EndIf
+\State \Return repaired portfolio $\mathbf{q}$
+\end{algorithmic}
+\end{algorithm}
+
 \subsubsection{Single-Parent ES}
 
 The (1+1)-ES consists of one parent and one child. The algorithm starts by initializing a parent as a weight vector of size $n$, where $n$ is equal to the number of assets. Each value is generated independently, sampled uniformly from $[0,1]$. The index identifies the asset, while the corresponding weight represents the fraction of the portfolio allocated to that asset. The initialized vector is immediately passed through the repair function to ensure that all constraints are satisfied.
@@ -109,6 +126,27 @@ The mutation step-size adapts after every evaluation using the 1/5 success rule.
     \caption{Flowchart of the $(1+1)$-ES variant.}
     \label{fig:es-one-plus-one}
 \end{figure}
+
+% TODO (we write this): lead-in sentence referencing Algorithm~\ref{alg:one-plus-one}, and why the factors e^{1/3} / e^{-1/12} give the 1/5 rule
+
+\begin{algorithm}[H]
+\caption{$(1+1)$-ES with the $1/5$ Success Rule}
+\label{alg:one-plus-one}
+\begin{algorithmic}[1]
+\State Initialize, repair and evaluate a random parent portfolio $\mathbf{w}$
+\State Set initial step-size $\sigma$
+\While{fewer than $E_{\max}$ evaluations}
+    \State Create child $\mathbf{w}'$ by adding Gaussian noise of size $\sigma$ to $\mathbf{w}$
+    \State Repair and evaluate $\mathbf{w}'$, update best $(\mathbf{w}^*, V^*)$ if improved
+    \If{$V(\mathbf{w}') < V(\mathbf{w})$}
+        \State Replace parent with child and increase $\sigma$
+    \Else
+        \State Decrease $\sigma$
+    \EndIf
+\EndWhile
+\State \Return best portfolio found $(\mathbf{w}^*, V^*)$
+\end{algorithmic}
+\end{algorithm}
 
 \subsubsection{Population-Based ES: \texorpdfstring{$(\mu+\lambda)$}{(mu+lambda)}-ES and \texorpdfstring{$(\mu,\lambda)$}{(mu,lambda)}-ES}
 
@@ -129,6 +167,29 @@ The child mutates its step-sizes and then its weights. Its step-sizes are scaled
 
 Finally the archive is updated whenever an evaluation finds a better portfolio. $(\mu,\lambda)$ does not use the archive to create or select new individuals, making it non-elitist.
 
+% TODO (we write this): lead-in sentence referencing Algorithm~\ref{alg:population-es}; define lambda = 70, tau', tau, sigma_min, sigma_max
+
+\begin{algorithm}[H]
+\caption{$(\mu+\lambda)$-ES and $(\mu,\lambda)$-ES with Self-Adaptation}
+\label{alg:population-es}
+\begin{algorithmic}[1]
+\State Initialize, repair and evaluate $\mu$ random parents, each with its own step-sizes
+\While{fewer than $E_{\max}$ evaluations}
+    \For{each of the $\lambda$ children}
+        \State Recombine two random parents into child $\mathbf{w}'$
+        \State Mutate the child's step-sizes, then its weights
+        \State Repair and evaluate $\mathbf{w}'$, update best $(\mathbf{w}^*, V^*)$ if improved
+    \EndFor
+    \If{plus selection $(\mu+\lambda)$}
+        \State Keep the $\mu$ lowest-variance individuals from parents and children
+    \Else
+        \State Keep the $\mu$ lowest-variance individuals from children only
+    \EndIf
+\EndWhile
+\State \Return best portfolio found $(\mathbf{w}^*, V^*)$
+\end{algorithmic}
+\end{algorithm}
+
 \subsection{Experimental Setup}
 
 All three ES variants were run on the same 15 cases. This was done with 10 seeded runs per case and variant, using the same budget of 30,000 evaluations, giving 450 runs in total. The experiment runner \texttt{benchmark.py} recorded variance, expected return and runtime. The number of feasible runs out of 10 is reported, and the variance statistics use feasible runs only.
@@ -136,6 +197,30 @@ All three ES variants were run on the same 15 cases. This was done with 10 seede
 The main measure for solution quality is the variance of the best feasible portfolio in the archive at the end of each run. For each of the 15 cases we report best variance, mean variance and their standard deviation.
 
 Runtime is the time from initialization until the budget (30,000 evaluations) is used for one run. It includes every evaluation with repair. It does not include loading the data. The mean runtime (s) over 10 runs can be found in Table~\ref{tab:es-summary}. Parameter settings and instructions for reproducing the experiments can be found in the \texttt{README}.
+
+% TODO (we write this): lead-in sentence referencing Table~\ref{tab:es-params}
+
+\begin{table}[H]
+\centering
+\caption{Evolution Strategy parameters ($n$ is the number of assets).}
+\label{tab:es-params}
+\begin{tabular}{llll}
+\hline
+\textbf{Symbol} & \textbf{Value} & \textbf{Description} & \textbf{Used by} \\
+\hline
+$\mu$            & 10                    & Number of parents                          & Population ES \\
+$\lambda$        & 70                    & Children per generation                    & Population ES \\
+$\tau'$          & $1/\sqrt{2n}$         & Global step-size learning rate             & Population ES \\
+$\tau$           & $1/\sqrt{2\sqrt{n}}$  & Per-asset step-size learning rate          & Population ES \\
+--               & $e^{1/3}$             & Step-size factor on success                & $(1+1)$-ES \\
+--               & $e^{-1/12}$           & Step-size factor on failure                & $(1+1)$-ES \\
+$\sigma_0$       & $0.1/\sqrt{n}$        & Initial step-size                          & All \\
+$\sigma_{\min}$  & $10^{-8}$             & Lower step-size bound                      & All \\
+$\sigma_{\max}$  & 1                     & Upper step-size bound                      & All \\
+$E_{\max}$       & 30,000                & Maximum number of evaluations              & All \\
+\hline
+\end{tabular}
+\end{table}
 
 \subsection{Results}
 
