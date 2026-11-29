@@ -13,12 +13,11 @@ problem, with each run limited to 30,000 objective evaluations.
 
 \subsection{Problem Description}
 
-The task is to allocate an investment budget across $n$ assets so that portfolio risk, measured as variance, is minimised
-while meeting the minimum expected return and satisfying a set of constraints. A solution is a
+The task is to allocate an investment budget across $n$ assets so that portfolio risk, measured as variance, is minimised while satisfying a set of constraints. A solution is a
 portfolio weight vector $w$, where $w_i$ is the fraction of the budget allocated to asset $i$:
 
 \begin{align*}
-\text{minimize}   \quad & V(w) = w^\top \Sigma w \\
+\text{minimise}   \quad & V(w) = w^\top \Sigma w \\
 \text{subject to} \quad & \textstyle\sum_{i=1}^{n} w_i = 1, \\
                         & w_i \ge 0, \quad i = 1,\dots,n, \\
                         & R(w) = r^\top w \ge R_{\min},
@@ -42,22 +41,22 @@ The correlation values and standard deviations are used to form the covariance m
 \Sigma_{ij} = s_i s_j C_{ij}
 \]
 
-where $s_i$ and $s_j$ are the standard deviations of assets \emph{i} and \emph{j}, and $C_{ij}$ is their correlation. The covariance matrix is used
-to calculate the portfolio variance, which is the objective minimized by the Evolution Strategies.
+where $s_i$ and $s_j$ are the standard deviations of assets $i$ and $j$, and $C_{ij}$ is their correlation. The covariance matrix is used
+to calculate the portfolio variance, which is the objective minimised by the Evolution Strategies.
 
-Three minimum-return requirements are generated for each dataset. First, the unweighted equal allocation vector is defined as $u_i = \frac{1}{n}$, where \emph{n} is the number of assets. Expected return is then calculated as $R_{eq} = \mathbf{r}^{T}\mathbf{u}$.
+Three minimum-return requirements are generated for each dataset. First, the unweighted equal allocation vector is defined as $u_i = \frac{1}{n}$, where $n$ is the number of assets. Expected return is then calculated as $R_{\text{eq}} = \mathbf{r}^{T}\mathbf{u}$.
 
 The maximum individual asset mean return is defined as $r_{\max} = \max_i r_i$. The minimum required portfolio return is then calculated as
 
 \[
-R_{\min}(\alpha) = (1-\alpha)R_{eq} + \alpha r_{\max},
+R_{\min}(\alpha) = (1-\alpha)R_{\text{eq}} + \alpha r_{\max},
 \qquad \alpha \in \{0.25, 0.50, 0.75\}
 \]
 
 Higher $\alpha$-value produces a stricter return requirement, by moving the target closer to the return of the asset with the highest expected return. Three $\alpha$-value and five datasets makes for a total of 15 test cases.
 
 \subsection{Validation}
-
+A numerical tolerance of $10^{-8}$ is applied to all constraints to account for floating-point errors.
 Candidate solutions created by initialization, mutation or recombination may violate the problem's constraints. The shared repair method therefore ensures feasibility in the base algorithm before the portfolio variance is evaluated.
 A parser validation check was done on port1.txt to test data loading against equal allocation return, equal allocation variance and target return. All passed.
 
@@ -72,7 +71,7 @@ Every candidate created in initialization or mutation is passed through the repa
 q_i = \max(z_i - \theta, 0)
 \]
 
-where \emph{z} is the original candidate vector and $\theta$ is chosen such that weights sum to 1. After this projection, the expected return of the repaired vector is checked. If 
+where $z$ is the original candidate vector and $\theta$ is chosen such that weights sum to 1. After this projection, the expected return of the repaired vector is checked. If 
 
 \[
 R(\mathbf{q}) \geq R_{\min}
@@ -87,7 +86,7 @@ the projected vector is accepted directly. Otherwise, the solution is moved towa
 \end{aligned}
 \]
 
-\emph{j} is the asset with the highest mean return ($r_{\max}$), and $\mathbf{e}_j$ is a vector that allocates the entire budget to asset \emph{j}. This adjustment moves the portfolio only as far as necessary to satisfy the required return while preserving non-negativity and budget constraints. A final feasibility check verifies that all constraints are satisfied before the portfolio variance is evaluated.
+$j$ is the asset with the highest mean return ($r_{\max}$), and $\mathbf{e}_j$ is a vector that allocates the entire budget to asset $j$. This adjustment moves the portfolio only as far as necessary to satisfy the required return while preserving non-negativity and budget constraints. A final feasibility check verifies that all constraints are satisfied before the portfolio variance is evaluated.
 
 \begin{figure}[H]
     \centering
@@ -98,7 +97,7 @@ the projected vector is accepted directly. Otherwise, the solution is moved towa
 
 \subsubsection{Single Parent ES}
 
-The (1+1)-ES consists of one parent and one child. The algorithm starts by initializing a parent as a weight vector of size \emph{n}, where \emph{n} is equal to the number of assets. Each value is generated independently, sampled uniformly from $[0,1]$. The index identifies the asset, while the corresponding weight represents the fraction of the portfolio allocated to that asset. The initialized vector is immediately passed through the repair function to ensure that all constraints are satisfied.
+The (1+1)-ES consists of one parent and one child. The algorithm starts by initializing a parent as a weight vector of size $n$, where $n$ is equal to the number of assets. Each value is generated independently, sampled uniformly from $[0,1]$. The index identifies the asset, while the corresponding weight represents the fraction of the portfolio allocated to that asset. The initialized vector is immediately passed through the repair function to ensure that all constraints are satisfied.
 
 After initialization, the variance of the parent is calculated and used as the selection criterion. A child is then created by mutating the parent using normally distributed noise scaled by the mutation step-size $\sigma$. The child is repaired and evaluated in the same way as the parent, and the individual with the lowest variance survives
 to the next generation.
