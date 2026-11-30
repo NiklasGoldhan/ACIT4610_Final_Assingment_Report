@@ -93,12 +93,30 @@ At the end of the cycle, the new 20 best bees (2 elite patch winners, 4 non-elit
 Each full cycle performs \((2 \times 20) + (4 \times 8) + 14 = 86\) objective evaluations.
 Every run has a strict budget of \(E_{\max} = 30{,}000\) objective evaluations, which counts the initial scouts, all recruited neighbors (even when they are worse and not kept) and all fresh random scouts.
 The loop stops immediately once 30,000 evaluations are reached, allowing an incomplete final cycle and records the full best-so-far history along with the final best route.
-Algorithm~\ref{alg:beestsp} shows the complete TSP search procedure.
+Table~\ref{tab:bees-tsp-params} summarizes the parameter settings and Algorithm~\ref{alg:beestsp} shows the complete TSP search procedure.
 All implementation details and parameter settings are also documented in the project \texttt{README.md}.
 
 To compare the two neighborhood operators fairly, both are tested using the exact same BA settings and the same 10 independent random seeds (\(1, 2, 4, 8, 16, 32, 64, 128, 256, 512\)).
 Across the six TSPLIB instances and two operators, this gives 120 runs in total.
 For each case, the experiments record the best route length, mean route length, standard deviation (\(SD\)), mean percentage gap and mean runtime in seconds.
+
+\begin{table}[H]
+\centering
+\caption{Basic Bees Algorithm parameters for TSP.}
+\label{tab:bees-tsp-params}
+\begin{tabular}{lll}
+\hline
+\textbf{Symbol} & \textbf{Value} & \textbf{Description} \\
+\hline
+$n_s$        & 20     & Number of scout bees (sites) \\
+$n_b$        & 6      & Number of best sites \\
+$n_e$        & 2      & Number of elite sites among $n_b$ \\
+$n_{re}$     & 20     & Bees recruited per elite site \\
+$n_{rb}$     & 8      & Bees recruited per remaining best site \\
+$E_{\max}$   & 30,000 & Maximum number of objective evaluations \\
+\hline
+\end{tabular}
+\end{table}
 
 \begin{algorithm}[H]
 \caption{Basic Bees Algorithm for TSP}
