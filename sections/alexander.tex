@@ -96,21 +96,6 @@ $j$ is the asset with the highest mean return ($r_{\max}$), and $\mathbf{e}_j$ i
 
 % TODO (we write this): lead-in sentence referencing Algorithm~\ref{alg:repair}
 
-\begin{algorithm}[H]
-\caption{Shared Feasibility Repair}
-\label{alg:repair}
-\begin{algorithmic}[1]
-\State Project candidate $\mathbf{z}$ so all weights are non-negative and sum to 1, giving $\mathbf{q}$
-\If{$R(\mathbf{q}) < R_{\min}$}
-    \State Shift $\mathbf{q}$ towards the highest-return asset $\mathbf{e}_j$ by factor $\beta$
-\EndIf
-\If{any constraint is still violated}
-    \State \textbf{raise} error
-\EndIf
-\State \Return repaired portfolio $\mathbf{q}$
-\end{algorithmic}
-\end{algorithm}
-
 \subsubsection{Single-Parent ES}
 
 The (1+1)-ES consists of one parent and one child. The algorithm starts by initializing a parent as a weight vector of size $n$, where $n$ is equal to the number of assets. Each value is generated independently, sampled uniformly from $[0,1]$. The index identifies the asset, while the corresponding weight represents the fraction of the portfolio allocated to that asset. The initialized vector is immediately passed through the repair function to ensure that all constraints are satisfied.
@@ -228,21 +213,23 @@ All 450 runs returned a feasible portfolio, which shows that the repair method s
 
 \begin{table}[H]
     \centering
-    \caption{Summary of portfolio optimization results across all 15 test cases and three ES variants (10 runs each, 30,000 evaluations per run).}
     \label{tab:es-summary}
     \includegraphics[width=\textwidth]{assets/image5.png}
+    \caption{Summary of portfolio optimization results across all 15 test cases and three ES variants (10 runs each, 30,000 evaluations per run, on an Apple M3 CPU).}
 \end{table}
+
+\newpage
 
 \subsubsection{Achieved Variance}
 
-Table~\ref{tab:es-summary} summarizes the results of all 15 cases. The (1+1)-ES has the highest best and mean variance in every case, while the two population variants reach clearly lower variances, with $(\mu+\lambda)$-ES having the lowest mean variance in 7/15 cases and $(\mu,\lambda)$-ES in 8/15.
+Table~\ref{tab:es-summary} summarizes all 15 cases. The (1+1)-ES has the highest best and mean variance in every case, while the population variants reach clearly lower variances, with $(\mu+\lambda)$-ES having the lowest mean variance in 7/15 cases and $(\mu,\lambda)$-ES in 8/15.
 
 The standard deviation column shows how much the results vary between seeds. On port1, both population variants have very low standard deviations, indicating highly consistent results across the ten runs. On the larger datasets, the spread grows. Neither population variant is consistently more stable, with $(\mu+\lambda)$-ES having the lower standard deviation in 7/15 cases and $(\mu,\lambda)$-ES in 8/15, equal to the distribution of the lowest mean variance.
 
-Runtime gives another perspective on the trade-off between solution quality and computational cost. For port5\_alpha050, the largest dataset, the mean runtime was approximately 0.70 seconds for (1+1)-ES, 1.17 seconds for $(\mu+\lambda)$-ES, and 1.13 seconds for $(\mu,\lambda)$-ES. (1+1)-ES is the fastest variant, and the conclusion holds for all the other datasets as well. However, it is the weakest in terms of achieved variance. The two population-based variants require slightly more runtime. The results also show a trend where the runtime increases the bigger the dataset and the stricter the return targets get.
-The benchmark was run on an Apple M3 CPU.
+Runtime gives another perspective on the trade-off between solution quality and computational cost. On port5\_alpha050, the largest dataset, the mean runtime was about 0.70\,s for (1+1)-ES, 1.17\,s for $(\mu+\lambda)$-ES and 1.13\,s for $(\mu,\lambda)$-ES. (1+1)-ES is the fastest on every dataset but achieves the worst variance, and runtime generally increases with dataset size and stricter return targets.
 
-Figure~\ref{fig:es-heatmaps} illustrates parts of the summary table in another way. It shows how far each variant is above the best variant in the same case, as a percentage. The left panel compares the best variance and the right panel the mean variance across the 10 seeds to ensure that a lucky run won't be misleading. 0\% marks the best tested variant, not the true optimum. In both panels, the (1+1)-ES clearly performs worse, and on port2--port5 the color illustrates how the gap to the best found solution widens as the return target becomes stricter, exceeding 100\% on port2\_alpha075 and port5\_alpha075. The two population variants perform similarly: their best runs differ by at most 1.69\%, and their means by at most 5\%.
+Figure~\ref{fig:es-heatmaps} shows how far each variant is above the best variant in each case, as a perecentage, for the best variance (left) and the mean over the 10 seeds (right), so that a lucky run does not mislead. 0\% marks the best tested variant, not the true optimum. The (1+1)-ES is clearly worse in both panels, and on port2--port5 its gap widens as the return target gets stricter, exceeding 100\% on port2\_alpha075 and port5\_alpha075. The population variants differ by at most 1.69\% in best and 5\% in mean variance.
+
 
 \begin{figure}[H]
     \centering
