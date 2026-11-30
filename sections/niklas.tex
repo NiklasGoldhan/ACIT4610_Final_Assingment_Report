@@ -9,25 +9,25 @@
 
 \subsection{Travelling Salesman Problem}
 
-The Travelling Salesman Problem (TSP) models a delivery vehicle that starts at a depot, visits \(n\) distinct cities exactly once and returns to the starting depot.
-Because the distance between any two cities is the same in both directions, this is a symmetric TSP.
-The goal is to find the shortest complete round trip.
+The Travelling Salesman Problem (TSP) models a delivery vehicle that starts at a depot, then visits \(n\) different cities exactly one time and then returns to the starting depot.
+Our TSP is a symmetric problem, which means the distance between two cities is the same in both directions.
+The goal for is to find the shortest round trip that connects all cities.
 
 Each candidate route is stored as an ordered list of city numbers, \(\pi = (\pi_1, \pi_2, \dots, \pi_n)\).
-City~1 is always fixed at the first position (\(\pi_1 = 1\)) so that every route starts at the same depot and duplicate shifted versions of the same loop are avoided.
-City~1 is only added to the end of the route when calculating the return distance or plotting the closed loop.
-The total length \(L(\pi)\) of a route is the sum of the distances between consecutive cities plus the return trip from the last city back to City~1:
+City~1 is always fixed in the first position (\(\pi_1 = 1\)) so that every route starts at the same depot and duplicate shifted versions of the same loop are avoided.
+City~1 is only added to the end of the route when the script is calculating the return distance or plotting the closed loop.
+The full length \(L(\pi)\) of a route is the sum of all the distances between consecutive cities plus the return trip from the last city back to City~1:
 \begin{equation}
     L(\pi) = \sum_{i=1}^{n-1} d_{\pi_i, \pi_{i+1}} + d_{\pi_n, \pi_1}.
 \end{equation}
-To check how close a possible route is to the known best solution \(L^*\), a percentage gap is calculated as:
+For calculating how close a possible route is to the known best solution \(L^*\), a percentage gap is calculated as followed:
 \begin{equation}
     \text{Gap}(\%) = 100 \times \frac{L_{\text{BA}} - L^*}{L^*}.
 \end{equation}
 
 The experiments test six standard 2D symmetric benchmark instances from the TSPLIB library \cite{Reinelt1991}.
 Table~\ref{tab:benchmark_instances} lists the exact filenames, city counts, distance types and known optimal route lengths.
-These optimal lengths are only used at the end to check solution quality and compute percentage gaps, never to initialize or guide the search.
+These optimal lengths are only used at the end to check solution quality and compute percentage gaps, but are never used to initialize or guide the search in any way.
 
 \begin{table}[H]
 \centering
@@ -53,17 +53,18 @@ Instance & Filename & Cities (\(n\)) & Edge Weight Type & Known Optimum (\(L^*\)
 \end{threeparttable}
 \end{table}
 
-Following the TSPLIB \texttt{EUC\_2D} rule \cite{Reinelt1995}, the distance \(d_{ij}\) between two cities at coordinates \((x_i, y_i)\) and \((x_j, y_j)\) is calculated by adding \(0.5\) to the Euclidean distance and rounding downward to the nearest integer:
+Following the rule established in the TSPLIB \texttt{EUC\_2D} \cite{Reinelt1995}, the distance \(d_{ij}\) between two cities at the coordinates \((x_i, y_i)\) and \((x_j, y_j)\) is calculated by adding \(0.5\) to the Euclidean distance and rounding downward to the nearest integer:
 \begin{equation}
     d_{ij} = \left\lfloor \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2} + 0.5 \right\rfloor.
 \end{equation}
-Each individual part of the route is rounded before summing the full route, including the return leg.
-At the start of each experiment, all distances are stored in an \(n \times n\) distance table, so that route lengths can be read quickly during the search.
+Each individual part of the route is rounded before summing up the full route at the end.
+At the beginning of each complete experiment, all distances are saved in an \(n \times n\) distance table, so that route lengths, between two cities, can be read quickly during the search.
 
-Before running the algorithm, the data loader runs several validation checks on each input file.
-It verifies that the required headers (\texttt{NAME}, \texttt{TYPE}, \texttt{DIMENSION}, \texttt{EDGE\_WEIGHT\_TYPE} and \texttt{NODE\_COORD\_SECTION}) are present and confirms that \texttt{TYPE} is \texttt{TSP} and \texttt{EDGE\_WEIGHT\_TYPE} is \texttt{EUC\_2D}.
-It also checks that \texttt{DIMENSION} matches the exact number of coordinate rows read from the file and that all city identifiers are unique.
-After each run, the returned best route is checked to confirm that City~1 is at the start and every city appears exactly once.
+Before running the algorithm, the data loader runs multiple validation checks on each input file to make sure none of them are broken or wrong.
+It verifies that the required headers (\texttt{NAME}, \texttt{TYPE}, \texttt{DIMENSION}, \texttt{EDGE\_WEIGHT\_TYPE} and \texttt{NODE\_COORD\_SECTION}) are present.
+It also checks and confirms that \texttt{TYPE} is \texttt{TSP} and \texttt{EDGE\_WEIGHT\_TYPE} is \texttt{EUC\_2D}.
+The validation also checks that \texttt{DIMENSION} matches the exact number of coordinate rows read from the file and that all city identifiers are unique IDs.
+After each run, the returned best route is also checked to confirm that it begins in City~1 and that every city only appears once.
 
 \subsubsection{Implementation and Experimental Setup}
 
@@ -74,31 +75,32 @@ After each run, the returned best route is checked to confirm that City~1 is at 
 \label{fig:bees-tsp-flowchart}
 \end{figure}
 
-To explore for nearby routes around a selected site, two neighborhood operators are implemented and compared for each dataset.
-Both operators leave City~1 fixed at the first position and pick two random positions from the remaining cities \(\{2, \dots, n\}\).
-Each recruited forager bee creates one neighbor by applying a single random move, because both moves only rearrange existing cities, every new route remains a valid route automatically without needing any repair step or bounds handling.
+The algorithm explores for new nearby routes around a selected route using two neighborhood operators and compares them for each dataset.
+Both operators keep City~1 fixed at the first position and pick two random positions from the remaining cities \(\{2, \dots, n\}\).
+Each recruited forager bee then creates a neighbor by applying a single random move, because both moves only rearrange existing cities, every new route remains a valid route automatically without needing any repair step or bounds handling.
 
 The \textit{swap operator} picks two different positions \(i\) and \(j\) that are not City~1 and exchanges the cities at those two spots.
 If the two chosen positions are not right next to each other, swapping them breaks up to four existing connections in the route and forms new ones.
 The \textit{segment reversal operator} also picks two different positions \(i < j\) that are not City~1, but instead it reverses the order of the entire segment of cities between them.
 Reversing a segment only breaks two connections at the ends of the segment while keeping all city connections inside the segment intact in reverse order.
 
-The Basic BA begins by creating an initial population of \(n_s = 20\) scout bees with random routes, always placing City~1 fixed as the start.
-Each scout route is evaluated for its total length, the initial best value is recorded and the population is sorted from shortest to longest route.
-In every search cycle, the algorithm performs local search on the \(n_b = 6\) best routes, of which the top \(n_e = 2\) elite routes each recruit \(n_{re} = 20\) forager bees, while the remaining \(n_b - n_e = 4\) best routes each recruit \(n_{rb} = 8\) forager bees.
-Within each flower patch, every recruited forager tests one mutated neighbor around the site's route and only the single shortest route found in that patch is kept for the next population.
-To keep exploring new regions of the global search space, the remaining \(n_s - n_b = 14\) bees are sent out as fresh random scouts (global search).
-At the end of the cycle, the new 20 best bees (2 elite patch winners, 4 non-elite patch winners and 14 fresh random scouts) replace the old population and are sorted again by shortest route length.
+The Basic BA begins by creating an initial population of \(n_s = 20\) scout bees with random routes, always placing City~1 as the starting position.
+Each scout route is then evaluated for its total length.
+After that the initial best value is saved and the population is sorted from shortest to longest route.
+For each search cycle, the algorithm performs local search on the \(n_b = 6\) best routes, of which the top \(n_e = 2\) elite routes will each recruit \(n_{re} = 20\) forager bees, while the remaining \(n_b - n_e = 4\) best routes will each recruit \(n_{rb} = 8\) forager bees.
+Inside each flower patch, every recruited forager tests one mutated neighbor around the site's route and only the shortest route found in that patch is kept for the next population.
+For further exploration of new regions of the global search space, the remaining \(n_s - n_b = 14\) bees are sent out as fresh random scouts (global search).
+At the end of each cycle, the new 20 best bees (2 elite patch winners, 4 non-elite patch winners and 14 fresh random scouts) replace the old population and are sorted again by shortest route length.
 
 Each full cycle performs \((2 \times 20) + (4 \times 8) + 14 = 86\) objective evaluations.
 Every run has a strict budget of \(E_{\max} = 30{,}000\) objective evaluations, which counts the initial scouts, all recruited neighbors (even when they are worse and not kept) and all fresh random scouts.
-The loop stops immediately once 30,000 evaluations are reached, allowing an incomplete final cycle and records the full best-so-far history along with the final best route.
-Table~\ref{tab:bees-tsp-params} summarizes the parameter settings and Algorithm~\ref{alg:beestsp} shows the complete TSP search procedure.
+The loop will stop immediately once 30,000 evaluations are reached, allowing an incomplete final cycle and records the full best-so-far history along with the final best route.
+Table~\ref{tab:bees-tsp-params} shows the parameter settings used for all runs and Algorithm~\ref{alg:beestsp} shows the TSP search procedure.
 All implementation details and parameter settings are also documented in the project \texttt{README.md}.
 
-To compare the two neighborhood operators fairly, both are tested using the exact same BA settings and the same 10 independent random seeds (\(1, 2, 4, 8, 16, 32, 64, 128, 256, 512\)).
+Since we compared the two neighborhood operators, both are tested using the exact same BA settings and the same 10 seeds (\(1, 2, 4, 8, 16, 32, 64, 128, 256, 512\)).
 Across the six TSPLIB instances and two operators, this gives 120 runs in total.
-For each case, the experiments record the best route length, mean route length, standard deviation (\(SD\)), mean percentage gap and mean runtime in seconds.
+For each test case, the experiments records the best route length, mean route length, standard deviation (\(SD\)), mean percentage gap and mean runtime in seconds.
 
 \begin{table}[H]
 \centering
@@ -149,9 +151,8 @@ $E_{\max}$   & 30,000 & Maximum number of objective evaluations \\
 \end{algorithm}
 
 \subsubsection{Results}
-Table~\ref{tab:summary_statistics} summarizes the performance of both operators across all six benchmark instances over the 10 runs.
-On every instance, segment reversal achieves much shorter routes, lower mean gaps and lower standard deviations than the swap operator, while taking almost the same runtime as the swap operator (between 0.08~s and 0.28~s per run).
-For the two smallest instances (\texttt{eil51} and \texttt{berlin52}), segment reversal reaches mean gaps of 7.35\% and 7.93\%, compared to 33.24\% and 37.32\% for swap.
+Table~\ref{tab:summary_statistics} shows the performance of both operators across all six benchmark instances over the 10 seeded runs.
+On every test ran, segment reversal outperforms the swap operator, it finds much shorter routes, lower mean gaps and lower standard deviations, while taking almost the same amount of runtime as the swap operator (between 0.08~s and 0.28~s per run).
 
 \begin{table}[H]
 \centering
@@ -190,12 +191,12 @@ Instance & Cities & Operator & \shortstack[c]{Optimum\\(\(L^*\))} & Best & Mean 
 \end{threeparttable}
 \end{table}
 
-Figures~\ref{fig:convergence_berlin52} and~\ref{fig:convergence_ch150} show how the mean best-so-far route length improves across the 30,000 evaluations for \texttt{berlin52} and \texttt{ch150}.
+Figures~\ref{fig:convergence_berlin52} and~\ref{fig:convergence_ch150} show how the mean best-so-far route length improves over time across all 30,000 evaluations for \texttt{berlin52} and \texttt{ch150}.
 On \texttt{berlin52} (Figure~\ref{fig:convergence_berlin52}), both operators begin from random initial routes with a mean first-scout length of about 30,170.
-Segment reversal quickly drops to around 13,589 after 3,000 evaluations and 9,183 after 10,000 evaluations, then keeps improving toward a final mean of 8,140.0, close to the optimum of 7,542.
-On the other hand, the swap operator slows down much earlier, flattening near 12,023 around 10,000 evaluations and finishing at a mean of 10,356.8.
-A similar pattern appears on the larger 150-city \texttt{ch150} instance (Figure~\ref{fig:convergence_ch150}), where both operators start near 53,277.
-In that example, the segment reversal drops to about 21,699 by 10,000 evaluations and finishes at 12,644.0, where swap stops improving earlier and ends at 18,565.4.
+Segment reversal drops the length a lot quicker to around 13,589 after 3,000 evaluations and 9,183 after 10,000 evaluations, then keeps slowly improving toward a final mean of 8,140.0, close to the optimum of 7,542.
+On the other hand, the swap operator is dropping slower and it slows down much earlier, flattening near 12,023 around 10,000 evaluations and finishing at a mean of 10,356.8.
+A similar pattern can be seen on the larger 150-city \texttt{ch150} instance (Figure~\ref{fig:convergence_ch150}), where both operators start near 53,277.
+On that dataset, the segment reversal drops to about 21,699 by 10,000 evaluations and finishes at 12,644.0, while swap stops improving earlier and ends at 18,565.4.
 
 \begin{figure}[H]
 \centering
@@ -211,10 +212,10 @@ In that example, the segment reversal drops to about 21,699 by 10,000 evaluation
 \label{fig:convergence_ch150}
 \end{figure}
 
-Across all 20 runs on \texttt{berlin52}, the single shortest route was found using the segment reversal operator with seed~8.
-This route has a total length of 7,874, which gives a percentage gap of 4.40\% above the known optimum of 7,542.
-Figure~\ref{fig:best_route_berlin52} shows this closed route with City~1 marked as the starting depot and the return leg drawn back to the start.
-The path follows a clean outer loop without crossing over itself.
+Across all 20 runs on \texttt{berlin52}, the single shortest route was found used the segment reversal operator with seed~8.
+This route has a total length of 7,874, which is a percentage gap of 4.40\% above the known optimum of 7,542.
+Figure~\ref{fig:best_route_berlin52} shows this route with City~1 marked as the starting depot and the return leg drawn back to the start.
+The path follows a clean outer loop without crossing over itself, but it is still not the most optimal route.
 
 \begin{figure}[H]
 \centering
@@ -224,18 +225,18 @@ The path follows a clean outer loop without crossing over itself.
 \end{figure}
 
 \subsubsection{Discussion}
-The main reason segment reversal outperforms swap comes from how many city connections each move changes during the mutation, because the swap operator exchanges two single cities, it breaks up to four connections at once and replaces them with new ones, which can often lead to the destruction of good partial routes that were already found.
-The segment reversal operator only breaks two connections at the ends of the chosen segment and keeps all inner connections intact in reverse order.
-In 2D Euclidean space, an optimal route will never cross over itself.
-Reversing the segment between two crossing lines directly uncrosses them, where swapping the two single cities cannot untangle crossings as easily without disturbing other parts of the route.
+The main reason segment reversal always performs better than swap operator comes from how many connections each move changes during the mutation, because the swap operator exchanges two single cities, it breaks up to four connections at once and replaces them with completely new connections, which can often destroy good partial routes that were already found.
+The segment reversal operator only breaks two connections at the beginning and end of the selected segment and keeps all inner connections intact just in a reverse order.
+In a 2D Euclidean space, the optimal route will never cross over itself.
+Therefore, reversing the segment between two crossing lines directly uncrosses this section, where swapping the two single cities cannot untangle crossings that simply without cause more crossover connections on other parts of the route.
 
-Looking at the convergence over time, both operators make fast progress during the first 2,000 to 5,000 evaluations because almost any local improvement removes the long random jumps in the initial routes.
-However, the swap operator runs into stagnation around 8,000 to 10,000 evaluations because single swaps can easily get trapped in local optima and cannot untangle larger parts of the route.
-Segment reversal avoids this early stagnation and continues finding steady improvements throughout the full 30,000-evaluation budget.
+When looking at the improvement over time, both operators make very fast progress during the first 2,000 to 5,000 evaluations because almost all local improvements remove long random jumps in the initial routes.
+However, the swap operator slows down its improvement a lot around 8,000 to 10,000 evaluations because single swaps can easily get trapped in local optima and cannot untangle larger parts of the route.
+Segment reversal avoids this earlier slowdown and continues finding a steady improvement for the full 30,000-evaluation budget.
 
-None of the 120 runs reached the exact TSPLIB optimum and the larger instances highlight the limits of the fixed budget, but with segment reversal, the mean gap stays below 8\% on \texttt{eil51} and \texttt{berlin52} and below 15\% on \texttt{st70} and \texttt{eil76}.
-However, as the number of cities grows to 100 and 150, the number of possible routes grows enormously, so 30,000 evaluations only sample a tiny fraction of the search space.
-As a result, even segment reversal ends with mean gaps of 41.94\% on \texttt{kroA100} and 93.69\% on \texttt{ch150}, while swap can be considered unsuccessful on these larger instances with gaps of 137.77\% and 184.40\%.
+None of the 120 runs reached the exact TSPLIB optimum and the larger instances highlight the limits of the fixed 30,000-evaluation budget, but with segment reversal, the mean gap stays below 8\% on \texttt{eil51} and \texttt{berlin52} and below 15\% on \texttt{st70} and \texttt{eil76}.
+However, as the number of cities grows to 100 and 150, the number of possible routes that can be taken grows enormously, so 30,000 evaluations only sample a tiny fraction of the full search space.
+As a result, even segment reversal ends with higher mean gaps of 41.94\% on \texttt{kroA100} and 93.69\% on \texttt{ch150}, while the swap operator can be seen as unsuccessful on these larger instances with gaps of 137.77\% and 184.40\%.
 
-Finally, segment reversal is much more consistent from run to run than the swap operator across all six instances, it achieves lower standard deviations, such as \(SD = 9.97\) versus \(20.16\) on \texttt{eil51} and \(SD = 208.44\) versus \(501.44\) on \texttt{berlin52}.
-Combining local search on elite sites with continuous random scouting helps the algorithm converge reliably across different random seeds when paired with a neighborhood move that keeps good route structure.
+Finally, segment reversal is much more consistent from run to run than the swap operator across all six instances, it achieves a much lower standard deviation, such as \(SD = 9.97\) versus \(20.16\) on \texttt{eil51} and \(SD = 208.44\) versus \(501.44\) on \texttt{berlin52}.
+Combining local search on elite sites with repeated random scouting helps the algorithm converge steadily across different random seeds when combined with a neighborhood move that keeps a good route structure intact and only fixes trips that cross over each other.
