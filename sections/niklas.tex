@@ -11,7 +11,7 @@
 
 The Travelling Salesman Problem (TSP) models a delivery vehicle that starts at a depot, then visits \(n\) different cities exactly one time and then returns to the starting depot.
 Our TSP is a symmetric problem, which means the distance between two cities is the same in both directions.
-The goal for is to find the shortest round trip that connects all cities.
+The goal is to find the shortest round trip that connects all cities.
 
 Each candidate route is stored as an ordered list of city numbers, \(\pi = (\pi_1, \pi_2, \dots, \pi_n)\).
 City~1 is always fixed in the first position (\(\pi_1 = 1\)) so that every route starts at the same depot and duplicate shifted versions of the same loop are avoided.
@@ -58,7 +58,7 @@ Following the rule established in the TSPLIB \texttt{EUC\_2D} \cite{Reinelt1995}
     d_{ij} = \left\lfloor \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2} + 0.5 \right\rfloor.
 \end{equation}
 Each individual part of the route is rounded before summing up the full route at the end.
-At the beginning of each complete experiment, all distances are saved in an \(n \times n\) distance table, so that route lengths, between two cities, can be read quickly during the search.
+At the beginning of each complete experiment, all distances are saved in an \(n \times n\) distance table, so that the distance, between two cities, can be read quickly during the search.
 
 Before running the algorithm, the data loader runs multiple validation checks on each input file to make sure none of them are broken or wrong.
 It verifies that the required headers (\texttt{NAME}, \texttt{TYPE}, \texttt{DIMENSION}, \texttt{EDGE\_WEIGHT\_TYPE} and \texttt{NODE\_COORD\_SECTION}) are present.
@@ -212,7 +212,7 @@ On that dataset, the segment reversal drops to about 21,699 by 10,000 evaluation
 \label{fig:convergence_ch150}
 \end{figure}
 
-Across all 20 runs on \texttt{berlin52}, the single shortest route was found used the segment reversal operator with seed~8.
+Across all 20 runs on \texttt{berlin52}, the single shortest route was found using the segment reversal operator with seed~8.
 This route has a total length of 7,874, which is a percentage gap of 4.40\% above the known optimum of 7,542.
 Figure~\ref{fig:best_route_berlin52} shows this route with City~1 marked as the starting depot and the return leg drawn back to the start.
 The path follows a clean outer loop without crossing over itself, but it is still not the most optimal route.
@@ -225,7 +225,7 @@ The path follows a clean outer loop without crossing over itself, but it is stil
 \end{figure}
 
 \subsubsection{Discussion}
-The main reason segment reversal always performs better than swap operator comes from how many connections each move changes during the mutation, because the swap operator exchanges two single cities, it breaks up to four connections at once and replaces them with completely new connections, which can often destroy good partial routes that were already found.
+The main reason segment reversal always performs better than the swap operator comes from how many connections each move changes during the mutation, because the swap operator exchanges two single cities, it breaks up to four connections at once and replaces them with completely new connections, which can often destroy good partial routes that were already found.
 The segment reversal operator only breaks two connections at the beginning and end of the selected segment and keeps all inner connections intact just in a reverse order.
 In a 2D Euclidean space, the optimal route will never cross over itself.
 Therefore, reversing the segment between two crossing lines directly uncrosses this section, where swapping the two single cities cannot untangle crossings that simply without cause more crossover connections on other parts of the route.
